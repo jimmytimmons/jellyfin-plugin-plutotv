@@ -9,6 +9,22 @@
     "imageUrl": "https://raw.githubusercontent.com/tescophil/jellyfin-plugin-plutotv/main/assets/logo.png",
     "versions": [
       {
+        "version": "1.1.16.12",
+        "changelog": "## Changes\n\n- **New Status tab, shown first.** It brings everything that is happening right now onto one page:\n  - Counters for Watching, Recording, Scheduled and Channels (Pluto channels only).\n  - **Streaming now** is now a table: status, region, running time, ffmpeg CPU, user, device (with app and IP\n    address) and playback (direct play, direct stream or transcoding, with codecs, resolution and data rate). A\n    channel watched on several devices gets a row for each viewer. The CPU bar is unchanged.\n  - **Coming up** lists scheduled recordings on Pluto channels with programme, episode, channel, time and whether\n    it is a series or one-off recording, 5 per page.\n  - **Channels** shows a card per channel in Live TV with when it last streamed and how many times it has\n    streamed, with search, sorting and pages.\n- **Channels tab reorganised.** The totals are at the top, then the last refresh, then the channel table.\n  Streaming now has moved to the Status tab.\n- **Stream statistics.** The plugin now counts how often each channel streams and when it last did, in\n  `stream-stats.json` in its data folder. The counts start at zero when you install this version.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/tescophil/jellyfin-plugin-plutotv/releases/download/v1.1.16/pluto-tv_1.1.16.12.zip",
+        "checksum": "65a730cc33ff1c2aa6c959b2ce5e974c",
+        "timestamp": "2026-12-14T10:28:07Z"
+      },
+      {
+        "version": "1.1.16.11",
+        "changelog": "Build for Jellyfin 10.11.x.\n\n## Changes\n\n- **New Status tab, shown first.** It brings everything that is happening right now onto one page:\n  - Counters for Watching, Recording, Scheduled and Channels (Pluto channels only).\n  - **Streaming now** is now a table: status, region, running time, ffmpeg CPU, user, device (with app and IP\n    address) and playback (direct play, direct stream or transcoding, with codecs, resolution and data rate). A\n    channel watched on several devices gets a row for each viewer. The CPU bar is unchanged.\n  - **Coming up** lists scheduled recordings on Pluto channels with programme, episode, channel, time and whether\n    it is a series or one-off recording, 5 per page.\n  - **Channels** shows a card per channel in Live TV with when it last streamed and how many times it has\n    streamed, with search, sorting and pages.\n- **Channels tab reorganised.** The totals are at the top, then the last refresh, then the channel table.\n  Streaming now has moved to the Status tab.\n- **Stream statistics.** The plugin now counts how often each channel streams and when it last did, in\n  `stream-stats.json` in its data folder. The counts start at zero when you install this version.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/tescophil/jellyfin-plugin-plutotv/releases/download/v1.1.16/pluto-tv_1.1.16.11.zip",
+        "checksum": "efce609ffaa3a39865a486ea80d9aff0",
+        "timestamp": "2026-12-14T10:28:07Z"
+      },
+      {
         "version": "1.1.15.12",
         "changelog": "## Changes\n\n- **Viewers shown on channels whose names start with a number.** On channels like \"5 on Pluto TV\", the\n  Streaming now panel said \"no one watching\" even while someone was. The playlist puts a no-break space after a\n  leading number so Jellyfin doesn't cut it off as a channel number, and the plugin compared names with a plain\n  space, so it never matched. Names now match whichever space is used, for viewers, recordings and the idle guard.\n  These streams were never stopped by mistake, but while one was being watched, the idle guard kept every other\n  unwatched stream running too. That no longer happens.",
         "targetAbi": "12.0.0.0",
