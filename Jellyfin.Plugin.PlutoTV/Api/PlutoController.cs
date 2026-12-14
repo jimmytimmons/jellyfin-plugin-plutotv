@@ -386,7 +386,23 @@ public class PlutoController : ControllerBase
             .Select(s => new
             {
                 Channel = Listed(s.NowPlayingItem.Name),
-                Who = string.IsNullOrEmpty(s.DeviceName) ? (s.UserName ?? "Someone") : $"{s.UserName ?? "Someone"} ({s.DeviceName})"
+                Who = string.IsNullOrEmpty(s.DeviceName) ? (s.UserName ?? "Someone") : $"{s.UserName ?? "Someone"} ({s.DeviceName})",
+                Viewer = new
+                {
+                    User = s.UserName ?? "Someone",
+                    Device = s.DeviceName,
+                    s.Client,
+                    Address = s.RemoteEndPoint,
+                    Method = s.PlayState?.PlayMethod?.ToString(),
+                    Paused = s.PlayState?.IsPaused ?? false,
+                    VideoCodec = s.TranscodingInfo?.VideoCodec,
+                    AudioCodec = s.TranscodingInfo?.AudioCodec,
+                    VideoDirect = s.TranscodingInfo?.IsVideoDirect,
+                    AudioDirect = s.TranscodingInfo?.IsAudioDirect,
+                    Bitrate = s.TranscodingInfo?.Bitrate,
+                    Height = s.TranscodingInfo?.Height,
+                    HwAccel = s.TranscodingInfo?.HardwareAccelerationType?.ToString()
+                }
             })
             .ToList();
         var now = DateTime.UtcNow;
@@ -403,6 +419,8 @@ public class PlutoController : ControllerBase
                 FfmpegCpu = cpu,
                 Watchers = playing.Where(p => string.Equals(p.Channel, Listed(s.Name), StringComparison.OrdinalIgnoreCase))
                     .Select(p => p.Who).Distinct().ToList(),
+                Viewers = playing.Where(p => string.Equals(p.Channel, Listed(s.Name), StringComparison.OrdinalIgnoreCase))
+                    .Select(p => p.Viewer).ToList(),
                 Recording = recordings?.Where(r => string.Equals(r.Channel, Listed(s.Name), StringComparison.OrdinalIgnoreCase))
                     .Select(r => new { r.Title, r.Ends }).ToList(),
                 IdleSeconds = s.IdleSince is { } idle ? (long?)(now - idle).TotalSeconds : null
