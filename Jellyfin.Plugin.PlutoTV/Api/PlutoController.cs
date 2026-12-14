@@ -227,6 +227,8 @@ public class PlutoController : ControllerBase
         // the shutdown until systemd gives up and kills the server.
         using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.ApplicationStopping);
         using var running = ActiveStreams.Start(name, spec.Code, channelId);
+        var statsKey = channelId + "-" + spec.Code;
+        StreamStats.Opened(statsKey);
         var guard = StopWhenUnwatchedAsync(name, streamCts, running);
         try
         {
@@ -236,6 +238,7 @@ public class PlutoController : ControllerBase
         {
             await streamCts.CancelAsync().ConfigureAwait(false);
             await guard.ConfigureAwait(false);
+            StreamStats.Closed(statsKey);
         }
     }
 
@@ -314,17 +317,17 @@ public class PlutoController : ControllerBase
     }
 
     /// <summary>Jellyfin's Live TV recordings in progress right now: channel name (as Jellyfin lists it), programme, end.</summary>
-    private async Task<List<(string Channel, string Title, DateTime? Ends)>> RecordingNowAsync(CancellationToken ct)
-    {
-        var timers = await _liveTv.GetTimers(new TimerQuery(), ct).ConfigureAwait(false);
-        return timers.Items
+    private async Task<List<(string Channel, string Title, DateTime? Ends)>> RecordingNowAsync(CancellationToken ct) =>
+        RecordingNow(await _liveTv.GetTimers(new TimerQuery(), ct).ConfigureAwait(false));
+
+    private static List<(string Channel, string Title, DateTime? Ends)> RecordingNow(MediaBrowser.Model.Querying.QueryResult<TimerInfoDto> timers) =>
+        timers.Items
             .Where(t => t.Status == RecordingStatus.InProgress)
             .Select(t => (
                 Channel: Listed(t.ChannelName),
                 Title: t.Name ?? string.Empty,
                 Ends: t.EndDate == default ? (DateTime?)null : t.EndDate.AddSeconds(Math.Max(0, t.PostPaddingSeconds))))
             .ToList();
-    }
 
     // ---- admin endpoints (settings page) ----
 
@@ -343,22 +346,63 @@ public class PlutoController : ControllerBase
     public async Task<IActionResult> GetStreams(CancellationToken ct)
     {
         List<(string Channel, string Title, DateTime? Ends)>? recordings;
+        MediaBrowser.Model.Querying.QueryResult<TimerInfoDto>? timers;
         try
         {
-            recordings = await RecordingNowAsync(ct).ConfigureAwait(false);
+            timers = await _liveTv.GetTimers(new TimerQuery(), ct).ConfigureAwait(false);
+            recordings = RecordingNow(timers);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogDebug(ex, "Could not read Live TV recordings");
+            timers = null;
             recordings = null;
         }
+
+        // Only count what is on Pluto channels: other Live TV sources (another plugin, an aerial tuner) share the timers.
+        var known = _store.GetChannels().Select(c => Listed(c.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var now0 = DateTime.UtcNow;
+        var upcoming = timers?.Items
+            .Where(t => known.Contains(Listed(t.ChannelName))
+                && t.Status != RecordingStatus.InProgress
+                && t.Status != RecordingStatus.Cancelled
+                && t.Status != RecordingStatus.Completed
+                && t.Status != RecordingStatus.Error
+                && t.EndDate > now0)
+            .OrderBy(t => t.StartDate)
+            .Select(t => new
+            {
+                Title = t.Name ?? string.Empty,
+                Episode = t.ProgramInfo?.EpisodeTitle,
+                Channel = t.ChannelName ?? string.Empty,
+                Start = t.StartDate,
+                End = t.EndDate,
+                Series = !string.IsNullOrEmpty(t.SeriesTimerId)
+            })
+            .ToList();
 
         var playing = _sessions.Sessions
             .Where(s => s.NowPlayingItem?.Type == Jellyfin.Data.Enums.BaseItemKind.TvChannel)
             .Select(s => new
             {
                 Channel = Listed(s.NowPlayingItem.Name),
-                Who = string.IsNullOrEmpty(s.DeviceName) ? (s.UserName ?? "Someone") : $"{s.UserName ?? "Someone"} ({s.DeviceName})"
+                Who = string.IsNullOrEmpty(s.DeviceName) ? (s.UserName ?? "Someone") : $"{s.UserName ?? "Someone"} ({s.DeviceName})",
+                Viewer = new
+                {
+                    User = s.UserName ?? "Someone",
+                    Device = s.DeviceName,
+                    s.Client,
+                    Address = s.RemoteEndPoint,
+                    Method = s.PlayState?.PlayMethod?.ToString(),
+                    Paused = s.PlayState?.IsPaused ?? false,
+                    VideoCodec = s.TranscodingInfo?.VideoCodec,
+                    AudioCodec = s.TranscodingInfo?.AudioCodec,
+                    VideoDirect = s.TranscodingInfo?.IsVideoDirect,
+                    AudioDirect = s.TranscodingInfo?.IsAudioDirect,
+                    Bitrate = s.TranscodingInfo?.Bitrate,
+                    Height = s.TranscodingInfo?.Height,
+                    HwAccel = s.TranscodingInfo?.HardwareAccelerationType?.ToString()
+                }
             })
             .ToList();
         var now = DateTime.UtcNow;
@@ -375,6 +419,8 @@ public class PlutoController : ControllerBase
                 FfmpegCpu = cpu,
                 Watchers = playing.Where(p => string.Equals(p.Channel, Listed(s.Name), StringComparison.OrdinalIgnoreCase))
                     .Select(p => p.Who).Distinct().ToList(),
+                Viewers = playing.Where(p => string.Equals(p.Channel, Listed(s.Name), StringComparison.OrdinalIgnoreCase))
+                    .Select(p => p.Viewer).ToList(),
                 Recording = recordings?.Where(r => string.Equals(r.Channel, Listed(s.Name), StringComparison.OrdinalIgnoreCase))
                     .Select(r => new { r.Title, r.Ends }).ToList(),
                 IdleSeconds = s.IdleSince is { } idle ? (long?)(now - idle).TotalSeconds : null
@@ -388,7 +434,11 @@ public class PlutoController : ControllerBase
             MachineCpu = ActiveStreams.MachinePercent(),
             Cores = Environment.ProcessorCount,
             RecordingsKnown = recordings != null,
-            IdleLimitSeconds = (long)UnwatchedLimit.TotalSeconds
+            IdleLimitSeconds = (long)UnwatchedLimit.TotalSeconds,
+            Watching = playing.Count(p => known.Contains(p.Channel)),
+            RecordingCount = recordings?.Count(r => known.Contains(r.Channel)),
+            Upcoming = upcoming,
+            Stats = StreamStats.All()
         });
     }
 

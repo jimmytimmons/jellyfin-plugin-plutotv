@@ -35,41 +35,52 @@ restart Jellyfin; it fetches and checks your channels by itself and you're done.
 - **All regions, your choice of channels.** It lists the channels of every known Pluto region, but only the ones
   you tick are checked and sent to Jellyfin. Your own region(s) are ticked by default.
 - **Channels listed A to Z**, without channel numbers, in the plugin and in Jellyfin's guide.
-- **A proper channel manager** inside Jellyfin: searchable, sortable, filterable table with logos, descriptions,
-  status and checkboxes, and totals you can click to filter (screenshots below).
-- **Active streams and CPU at a glance.** A chip at the top of the settings page shows how many Pluto streams are
-  running right now. The **Streaming now** box on the Channels tab lists each one with its region, how long it has
-  been running, the CPU its ffmpeg is using, who is watching it (user and device) and what it is recording. An icon
-  at the start of each row shows its state at a glance (see below). Under the list, a CPU bar shows the plugin's
-  share of the machine in blue and the rest of the system in orange (100% means every core is busy). The plugin's
-  work inside Jellyfin itself can't be measured on its own, so it is counted in the orange part.
+- **A Status tab** that opens first and shows what is going on right now (screenshots below):
+  - **Counters** for how many people are watching, recordings in progress, scheduled recordings and channels in
+    Live TV. Only Pluto channels are counted, so other Live TV sources on the same server don't get mixed in.
+  - **Streaming now**: a table of every running Pluto stream with its status, region, how long it has run, the CPU
+    its ffmpeg uses, and for each viewer the user, the device (with app and IP address) and how Jellyfin plays it
+    (direct play, direct stream or transcoding, with codecs, resolution and data rate). Under it, a CPU bar shows
+    the plugin's share of the machine in blue and the rest of the system in orange (100% means every core is busy).
+    The plugin's work inside Jellyfin itself can't be measured on its own, so it is counted in the orange part.
+  - **Coming up**: scheduled recordings on Pluto channels, with the programme and episode, channel, time, and
+    whether it is a series or a one-off recording, 5 per page.
+  - **Channels**: a card for each channel in Live TV with its logo, when it last streamed and how many times it has
+    streamed, with search, sorting and pages. Channels streaming now come first, marked *watching* or *recording*.
+- **A proper channel manager** on the Channels tab: searchable, sortable, filterable table with logos,
+  descriptions, status and checkboxes, totals you can click to filter, and when the last refresh ran.
+- **Active streams at a glance.** A chip at the top of every tab shows how many Pluto streams are running.
 - **A live activity log** on the Log tab: timestamped and colour-coded, it shows streams starting and stopping, ad
   breaks, stitching between pieces, silence fills, refreshes and every channel that fails its check.
-- **A simple settings page.** Only Channels and Log show by default; **Show advanced** reveals the lineup, stream
+- **A simple settings page.** Only Status, Channels and Log show by default; **Show advanced** reveals the lineup, stream
   check, playback and data source settings.
 - **Better categories** (Movies, Kids, Sports...) from Pluto's own lists, plus manual overrides.
 - **Generated icons** with the channel name for channels that have no logo.
 - **Configurable data sources**, in case Pluto changes its web addresses.
 
-### Streaming now
+### Status tab
 
-![Streaming now with seven streams: four watched, three recording, plugin at 23% CPU](docs/images/streaming-now-7.png)
+![Status tab: counters, and Streaming now with eight streams, six watched and two recording](docs/images/status-streaming-now.png)
 
 | Icon | Meaning |
 | :---: | --- |
-| Green eye | Someone is watching this channel. The row says who, and on which device. |
+| Green eye | Someone is watching this channel. The row says who, on which device, and how it plays. |
 | Red dot | Jellyfin is recording this channel. The row names the programme and when the recording ends. |
 | Amber hourglass | Nobody is watching or recording, so the idle guard will stop the stream within about 2 minutes. |
 
-A stream that is both watched and recorded shows the eye and the dot.
+A stream that is both watched and recorded shows the eye and the dot. A channel watched on several devices gets a
+row for each viewer.
 
 **Light on CPU.** The screenshot above is from a Jellyfin server on a **Raspberry Pi 4 Model B with 4 GB of RAM**,
-running seven Pluto streams at once (four people watching, three recordings) in the default Copy video mode. All
-seven together use **23% of the Pi's CPU** (each stream's ffmpeg takes 2.5 to 4%), leaving plenty of headroom.
+running eight Pluto streams at once (six people watching, two of them through Jellyfin transcoding, plus two
+recordings) in the default Copy video mode. All eight together use **33% of the Pi's CPU** (each stream's ffmpeg
+takes 0 to 11%), leaving the rest of the machine free.
 
-| Three streams running, filtered to Working channels | One stream running, every channel listed (Available ones greyed out) |
-| :---: | :---: |
-| ![Channels tab with three active streams and the CPU bar](docs/images/channels-streaming-3.png) | ![Channels tab with one active stream, showing all statuses](docs/images/channels-streaming-1.png) |
+![Status tab: Coming up recordings and the channel cards with last streamed and times streamed](docs/images/status-coming-up.png)
+
+### Channels tab
+
+![Channels tab: totals, last refresh and the channel table filtered to Working channels](docs/images/channels-tab.png)
 
 Each channel is in one of these states:
 

@@ -2,16 +2,35 @@
 
 Everything is under **Dashboard > Plugins > Pluto TV**. The **Save** button on any settings tab saves all of them.
 
-Only the **Channels** and **Log** tabs show at first. **Show advanced** (at the right of the tab bar) adds the
+Only the **Status**, **Channels** and **Log** tabs show at first; Status is the one that opens. **Show advanced** (at the right of the tab bar) adds the
 Lineup, Stream checks, Playback and Sources tabs; the browser remembers your choice.
+
+## Status tab
+
+What the plugin is doing right now. It refreshes itself every 5 seconds.
+
+- **Counters:** Watching (people playing a Pluto channel), Recording (recordings in progress), Scheduled
+  (recordings waiting to start) and Channels (Pluto channels in Live TV). Only Pluto channels are counted. Click a
+  counter to jump to its section.
+- **Streaming now:** one row per running stream (one per viewer when several people watch it): status, region,
+  running time, the stream's ffmpeg CPU, user, device (with the app and IP address), and how Jellyfin plays it
+  (direct play, direct stream or transcoding, with codecs, resolution and data rate). The CPU bar under it shows
+  the plugin's ffmpegs in blue and the rest of the machine in orange.
+- **Coming up:** scheduled recordings on Pluto channels: programme and episode, channel, when, and *Series* or
+  *One-off*. 5 per page by default.
+- **Channels:** a card per channel in Live TV with when it last streamed and how many times it has streamed.
+  Search, sort by last streamed, times streamed or name, and page through them. Channels streaming now come first.
+  The counts are kept in `stream-stats.json` in the plugin's data folder and start at zero when you first install
+  a version that has them (1.1.16).
 
 ## Channels tab
 
-The day-to-day view. It is a table of every channel Pluto lists.
+The day-to-day channel manager. The totals are at the top, then when the last refresh ran, then a table of every
+channel Pluto lists.
 
 - **Refresh Channels** starts the same job as the scheduled task, with a progress bar. When it finishes, Jellyfin's
   guide is refreshed too.
-- **Totals** (the cards under the button): how many channels are Working, Hidden and Available. Click one to show
+- **Totals** (the cards at the top): how many channels are Working, Hidden and Available. Click one to show
   only those channels.
 - The badge at the top right says whether the plugin is in Jellyfin's Live TV. It adds itself at startup.
 - **Tick box** (first column): include the channel in the checked and exported lineup. A channel you tick or

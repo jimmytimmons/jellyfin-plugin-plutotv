@@ -134,7 +134,7 @@
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         #PlutoConfigPage .ptv-filter input, #PlutoConfigPage .ptv-filter select { width: 100%; box-sizing: border-box; padding: .35em; font-size: .88em;
             background: rgba(128,128,128,.15); color: inherit; border: 1px solid var(--ptv-line); border-radius: 4px; }
-        #PlutoConfigPage .ptv-filter select option, #PlutoConfigPage #pageSize option { color: #000; }
+        #PlutoConfigPage .ptv-filter select option, #PlutoConfigPage #pageSize option, #PlutoConfigPage #upSize option { color: #000; }
         #PlutoConfigPage .ptv-logo { width: 72px; height: 40px; border-radius: 6px; background: rgba(0,0,0,.35);
             display: flex; align-items: center; justify-content: center; overflow: hidden; }
         #PlutoConfigPage .ptv-logo img { max-width: 90%; max-height: 85%; object-fit: contain; }
@@ -147,7 +147,7 @@
         #PlutoConfigPage .ptv-err { font-size: .82em; opacity: .75; max-width: 26em; }
         #PlutoConfigPage .ptv-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .8em; margin-top: .8em; }
         #PlutoConfigPage .ptv-pager button { padding: .4em .9em; margin: 0; }
-        #PlutoConfigPage .ptv-pager select { background: rgba(128,128,128,.15); color: inherit; border: 1px solid var(--ptv-line); padding: .3em; border-radius: 4px; }
+        #PlutoConfigPage .ptv-pager select, #PlutoConfigPage #upSize { background: rgba(128,128,128,.15); color: inherit; border: 1px solid var(--ptv-line); padding: .3em; border-radius: 4px; }
 
         #PlutoConfigPage fieldset.verticalSection { background: var(--ptv-card); border: 1px solid var(--ptv-line); border-radius: 10px;
             padding: .6em 1.3em 1.1em; margin: 0 0 1.1em; }
@@ -164,6 +164,44 @@
         #PlutoConfigPage textarea.ptv-area:focus { outline: none; border-color: var(--ptv-accent); }
         #PlutoConfigPage textarea.ptv-area::placeholder { color: rgba(255,255,255,.4); }
         #PlutoConfigPage .ptv-sub { font-size: .9em; opacity: .75; }
+        #PlutoConfigPage .ptv-stat.rec { border-left-color: #e53935; }
+        #PlutoConfigPage .ptv-section { margin: 1.4em 0 .6em; font-size: 1.15em; font-weight: 600; display: flex; align-items: center; gap: .4em; }
+        #PlutoConfigPage .ptv-section .material-icons { font-size: 1.2em; opacity: .8; }
+        #PlutoConfigPage .ptv-section .ptv-sub { font-weight: normal; font-size: .75em; }
+        #PlutoConfigPage .ptv-empty { opacity: .7; padding: .3em 0; }
+        #PlutoConfigPage table.ptv-plain { width: 100%; border-collapse: collapse; }
+        #PlutoConfigPage .ptv-plain th { text-align: left; font-weight: normal; opacity: .7; padding: .45em .6em; border-bottom: 1px solid var(--ptv-line); }
+        #PlutoConfigPage .ptv-plain td { padding: .55em .6em; border-bottom: 1px solid rgba(128,128,128,.15); vertical-align: top; }
+        #PlutoConfigPage .ptv-plain tr:last-child td { border-bottom: 0; }
+        #PlutoConfigPage .ptv-plain .ep { font-size: .85em; opacity: .7; margin-top: .1em; }
+        #PlutoConfigPage .ptv-pill.series { background: rgba(66,165,245,.22); color: #90caf9; }
+        #PlutoConfigPage .ptv-pill.once { background: rgba(128,128,128,.25); }
+        #PlutoConfigPage .ptv-chgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .7em; }
+        #PlutoConfigPage .ptv-chcard { background: var(--ptv-card); border: 1px solid var(--ptv-line); border-radius: 10px; padding: .8em .9em; min-width: 0; }
+        #PlutoConfigPage .ptv-chcard.live { border-color: #3cb45a; }
+        #PlutoConfigPage .ptv-chcard.rec { border-color: #e53935; }
+        #PlutoConfigPage .ptv-chcard .ptv-logo { margin-bottom: .55em; }
+        #PlutoConfigPage .ptv-chcard .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #PlutoConfigPage .ptv-chcard .ln { font-size: .85em; opacity: .7; margin-top: .1em; }
+        #PlutoConfigPage .ptv-chcard .badges { display: flex; flex-wrap: wrap; gap: .3em; margin: .25em 0 .1em; }
+        #PlutoConfigPage .ptv-badge { display: inline-block; padding: .05em .5em; border-radius: 4px; font-size: .8em; font-weight: 600; color: #fff; }
+        #PlutoConfigPage .ptv-badge.watch { background: #00a4dc; }
+        #PlutoConfigPage .ptv-badge.rec { background: #e53935; }
+        #PlutoConfigPage .ptv-gridtools { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; margin-bottom: .8em; }
+        #PlutoConfigPage .ptv-gridtools select, #PlutoConfigPage .ptv-gridtools input { background: rgba(128,128,128,.15); color: inherit; border: 1px solid var(--ptv-line);
+            padding: .4em .5em; border-radius: 4px; font-size: .9em; }
+        #PlutoConfigPage .ptv-gridtools select option { color: #000; }
+        #PlutoConfigPage .ptv-streamtable td.st { width: 2.4em; padding-right: 0; }
+        #PlutoConfigPage .ptv-streamtable .ptv-icons { display: flex; gap: .15em; }
+        #PlutoConfigPage .ptv-streamtable .ptv-icons .material-icons { font-size: 1.35em; }
+        #PlutoConfigPage .ptv-streamtable .ptv-ic-watched { color: #3cb45a; }
+        #PlutoConfigPage .ptv-streamtable .ptv-ic-rec { color: #e53935; }
+        #PlutoConfigPage .ptv-streamtable .ptv-ic-idle { color: #e6aa28; }
+        #PlutoConfigPage .ptv-streamtable td.nm { font-weight: 600; }
+        #PlutoConfigPage .ptv-streamtable td { border-bottom: 1px solid rgba(128,128,128,.15) !important; }
+        #PlutoConfigPage .ptv-streamtable tbody tr:last-child td { border-bottom: 0 !important; }
+        #PlutoConfigPage .ptv-dim { opacity: .55; }
+        #PlutoConfigPage .ptv-tablescroll { overflow-x: auto; }
         @media (max-width: 700px) {
             #PlutoConfigPage .ptv-chip { margin-left: 0; }
             #PlutoConfigPage .ptv-col-wide { display: none; }
@@ -191,7 +229,8 @@
             </div>
 
             <div class="ptv-tabs" role="tablist">
-                <button type="button" class="ptv-tab active" data-tab="channels">Channels</button>
+                <button type="button" class="ptv-tab active" data-tab="status">Status</button>
+                <button type="button" class="ptv-tab" data-tab="channels">Channels</button>
                 <button type="button" class="ptv-tab" data-tab="log">Log</button>
                 <button type="button" class="ptv-tab ptv-adv" data-tab="lineup">Lineup</button>
                 <button type="button" class="ptv-tab ptv-adv" data-tab="health">Stream checks</button>
@@ -200,29 +239,22 @@
                 <button type="button" id="btnAdvanced" class="ptv-advtoggle"><span class="material-icons tune" aria-hidden="true"></span><span id="advLabel">Show advanced</span></button>
             </div>
 
-            <!-- ============ Channels ============ -->
-            <div class="ptv-panel active" data-panel="channels">
-                <div id="welcome" class="ptv-card ptv-welcome" style="display:none">
-                    <span class="material-icons waving_hand" aria-hidden="true"></span>
-                    <div>
-                        <h3>Welcome</h3>
-                        <p>Click <b>Refresh Channels</b> to fetch the Pluto TV channels for your region. The plugin checks each one
-                        is streaming, then adds them to Jellyfin's Live TV and guide by itself. It takes a few minutes the first time.</p>
-                    </div>
+            <!-- ============ Status ============ -->
+            <div class="ptv-panel active" data-panel="status">
+                <div class="ptv-stats">
+                    <button type="button" class="ptv-stat ok" data-go="streamsCard" title="People watching a Pluto channel right now"><div class="n" id="nWatching">-</div><div class="l">Watching</div></button>
+                    <button type="button" class="ptv-stat rec" data-go="streamsCard" title="Recordings of Pluto channels in progress"><div class="n" id="nRecording">-</div><div class="l">Recording</div></button>
+                    <button type="button" class="ptv-stat warn" data-go="comingUp" title="Recordings of Pluto channels waiting to start"><div class="n" id="nScheduled">-</div><div class="l">Scheduled</div></button>
+                    <button type="button" class="ptv-stat all" data-go="statusChannels" title="Pluto channels in Jellyfin's Live TV"><div class="n" id="nChannels">-</div><div class="l">Channels</div></button>
                 </div>
 
-                <div class="ptv-card ptv-runbar">
-                    <div id="summaryLine" class="ptv-sub" style="flex:1 1 100%"></div>
-                    <div id="progressBox" class="ptv-progress" style="display:none">
-                        <div class="ptv-track"><div id="progressFill" class="ptv-fill"></div></div>
-                        <div id="progressText" class="ptv-progress-text"></div>
-                    </div>
-                    <div id="actionMessage" class="ptv-sub" style="flex:1 1 100%;color:var(--ptv-accent)"></div>
-                </div>
-
-                <div id="streamsCard" class="ptv-card ptv-streams" style="display:block">
+                <div id="streamsCard" class="ptv-card ptv-streams">
                     <h3><span class="material-icons sensors" aria-hidden="true"></span><span id="streamsTitle">Streaming now</span></h3>
-                    <div id="streamRows"></div>
+                    <div class="ptv-tablescroll"><table id="streamTable" class="ptv-plain ptv-streamtable">
+                        <thead><tr><th></th><th>Channel</th><th>Status</th><th>Location</th><th>Duration</th><th>CPU</th><th>User</th><th>Device</th><th>Playback</th></tr></thead>
+                        <tbody id="streamRows"></tbody>
+                    </table></div>
+                    <div id="streamNone" class="ptv-empty" style="display:none">Nothing is streaming right now.</div>
                     <div class="ptv-cpu" title="CPU use of the whole machine, all cores together (100% = every core busy)">
                         <div class="ptv-cpubar"><div id="cpuPlugin" class="seg plugin"></div><div id="cpuRest" class="seg rest"></div></div>
                         <div class="ptv-cpulegend">
@@ -233,7 +265,63 @@
                     </div>
                 </div>
 
+
+                <div id="comingUp" class="ptv-section"><span class="material-icons event" aria-hidden="true"></span>Coming up</div>
+                <div class="ptv-card">
+                    <div id="upcomingBox"></div>
+                    <div id="upPager" class="ptv-pager" style="display:none">
+                        <span id="upPageInfo" class="ptv-sub"></span>
+                        <label class="ptv-sub">Rows per page
+                            <select id="upSize">
+                                <option selected>5</option><option>10</option><option>25</option><option>50</option>
+                            </select>
+                        </label>
+                        <button id="upPrev" is="emby-button" type="button" class="raised"><span>&lsaquo; Prev</span></button>
+                        <button id="upNext" is="emby-button" type="button" class="raised"><span>Next &rsaquo;</span></button>
+                    </div>
+                </div>
+
+                <div id="statusChannels" class="ptv-section"><span class="material-icons live_tv" aria-hidden="true"></span>Channels <span id="gridCount" class="ptv-sub"></span></div>
+                <div class="ptv-gridtools">
+                    <input id="gName" type="text" placeholder="Search channels" />
+                    <label class="ptv-sub">Sort by
+                        <select id="gSort">
+                            <option value="last">Last streamed</option>
+                            <option value="count">Times streamed</option>
+                            <option value="name">Name</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="chGrid" class="ptv-chgrid"></div>
+                <div class="ptv-pager">
+                    <span id="gPageInfo" class="ptv-sub"></span>
+                    <button id="gPrev" is="emby-button" type="button" class="raised"><span>&lsaquo; Prev</span></button>
+                    <button id="gNext" is="emby-button" type="button" class="raised"><span>Next &rsaquo;</span></button>
+                </div>
+            </div>
+
+            <!-- ============ Channels ============ -->
+            <div class="ptv-panel" data-panel="channels">
+                <div id="welcome" class="ptv-card ptv-welcome" style="display:none">
+                    <span class="material-icons waving_hand" aria-hidden="true"></span>
+                    <div>
+                        <h3>Welcome</h3>
+                        <p>Click <b>Refresh Channels</b> to fetch the Pluto TV channels for your region. The plugin checks each one
+                        is streaming, then adds them to Jellyfin's Live TV and guide by itself. It takes a few minutes the first time.</p>
+                    </div>
+                </div>
+
                 <div id="countLine" class="ptv-stats"></div>
+
+                <div class="ptv-card ptv-runbar">
+                    <div id="summaryLine" class="ptv-sub" style="flex:1 1 100%"></div>
+                    <div id="progressBox" class="ptv-progress" style="display:none">
+                        <div class="ptv-track"><div id="progressFill" class="ptv-fill"></div></div>
+                        <div id="progressText" class="ptv-progress-text"></div>
+                    </div>
+                    <div id="actionMessage" class="ptv-sub" style="flex:1 1 100%;color:var(--ptv-accent)"></div>
+                </div>
+
 
                 <div class="ptv-card ptv-tablecard">
                     <div id="tableTools" class="ptv-tools">
@@ -538,7 +626,7 @@
                 el('advLabel').textContent = on ? 'Hide advanced' : 'Show advanced';
                 try { localStorage.setItem('ptvAdvanced', on ? '1' : '0'); } catch (e) { }
                 var active = page.querySelector('.ptv-tab.active');
-                if (!on && active && active.classList.contains('ptv-adv')) { showTab('channels'); }
+                if (!on && active && active.classList.contains('ptv-adv')) { showTab('status'); }
             }
             el('btnAdvanced').addEventListener('click', function () { setAdvanced(!page.classList.contains('ptv-show-adv')); });
 
@@ -857,6 +945,7 @@
                         if (channels.some(function (c) { return c.State === 'working'; })) { el('fState').value = STATE_LABEL.working; }
                     }
                     renderTable();
+                    renderGrid();
                 }
                 var chip = el('liveTvChip');
                 chip.className = 'ptv-chip ' + (status.InLiveTv ? 'ok' : 'warn');
@@ -893,51 +982,88 @@
                 el('streamsTitle').textContent = 'Streaming now (' + n + ')';
                 var rows = el('streamRows');
                 rows.innerHTML = '';
+                function td(tr, text, sub, cls) {
+                    var c = document.createElement('td');
+                    if (cls) { c.className = cls; }
+                    var a = document.createElement('div'); a.textContent = text; c.appendChild(a);
+                    if (sub) { var b = document.createElement('div'); b.className = 'ep'; b.textContent = sub; c.appendChild(b); }
+                    tr.appendChild(c);
+                    return c;
+                }
+                function rate(bps) { return bps ? (bps >= 1e6 ? (bps / 1e6).toFixed(1) + ' Mbps' : Math.round(bps / 1e3) + ' kbps') : ''; }
+                function playback(v) {
+                    var m = v.Method === 'Transcode' ? 'Transcoding' : v.Method === 'DirectStream' ? 'Direct stream' : v.Method === 'DirectPlay' ? 'Direct play' : (v.Method || '-');
+                    if (v.Paused) { m += ' (paused)'; }
+                    var codec = [];
+                    if (v.VideoCodec) { codec.push(v.VideoDirect ? v.VideoCodec + ' (copy)' : v.VideoCodec); }
+                    if (v.AudioCodec) { codec.push(v.AudioDirect ? v.AudioCodec + ' (copy)' : v.AudioCodec); }
+                    var sub = codec.join('/');
+                    if (v.Height) { sub += (sub ? ' ' : '') + v.Height + 'p'; }
+                    if (v.Bitrate) { sub += (sub ? ' @ ' : '') + rate(v.Bitrate); }
+                    if (v.HwAccel && v.HwAccel !== 'none' && v.HwAccel !== 'None' && v.Method === 'Transcode') { sub += (sub ? ', ' : '') + v.HwAccel; }
+                    return [m, sub];
+                }
                 list.forEach(function (s) {
-                    var row = document.createElement('div'); row.className = 'ptv-stream';
-                    var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = s.Name;
-                    var meta = document.createElement('span'); meta.className = 'meta';
-                    var parts = [];
-                    if (s.Watchers && s.Watchers.length) { parts.push('watched by ' + s.Watchers.join(', ')); }
-                    (s.Recording || []).forEach(function (rec) {
-                        var t = 'recording ' + (rec.Title || 'a programme');
+                    var viewers = s.Viewers || [];
+                    var recs = s.Recording || [];
+                    var status = [], statusSub = [];
+                    if (viewers.length) { status.push(viewers.length > 1 ? viewers.length + ' watching' : 'Watching'); }
+                    recs.forEach(function (rec) {
+                        var t = rec.Title || 'a programme';
                         if (rec.Ends) {
                             var d = new Date(rec.Ends);
-                            if (!isNaN(d)) { t += ' (until ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')'; }
+                            if (!isNaN(d)) { t += ' until ' + hm(d); }
                         }
-                        parts.push(t);
+                        status.push('Recording'); statusSub.push(t);
                     });
-                    if (!parts.length) {
+                    if (!status.length) {
                         if (s.IdleSeconds != null) {
                             var left = Math.max(0, (r.IdleLimitSeconds || 120) - s.IdleSeconds);
-                            parts.push('not watched or recorded - ' + (left < 45 ? 'stopping now' : 'stops in about ' + Math.max(1, Math.round(left / 60)) + ' min'));
+                            status.push('Idle'); statusSub.push(left < 45 ? 'stopping now' : 'stops in about ' + Math.max(1, Math.round(left / 60)) + ' min');
                         } else {
-                            parts.push(r.RecordingsKnown === false ? 'no one watching (recording, or stopping soon)' : 'no one watching');
+                            status.push(r.RecordingsKnown === false ? 'No one watching' : 'No one watching');
+                            if (r.RecordingsKnown === false) { statusSub.push('recording, or stopping soon'); }
                         }
                     }
-                    var who = parts.join(', ');
-                    // Status column: green eye = watched, red dot = recording, amber hourglass = neither (stopping soon).
-                    // Class names are prefixed: Jellyfin's icon font turns a bare class like 'watch' into an extra icon.
-                    var st = document.createElement('span'); st.className = 'st';
-                    function icon(name, cls, tip) {
-                        var i = document.createElement('span'); i.className = 'material-icons ' + cls; i.textContent = name; i.title = tip;
-                        st.appendChild(i);
-                    }
-                    if (s.Watchers && s.Watchers.length) { icon('visibility', 'ptv-ic-watched', 'Being watched'); }
-                    if (s.Recording && s.Recording.length) { icon('fiber_manual_record', 'ptv-ic-rec', 'Recording'); }
-                    if (!st.childNodes.length) { icon('hourglass_bottom', 'ptv-ic-idle', 'Not watched or recorded - stopping soon'); }
-                    var cpu = s.FfmpegCpu == null ? 'ffmpeg restarting' : 'ffmpeg ' + pct(s.FfmpegCpu) + ' CPU';
-                    meta.textContent = (s.Region || '').toUpperCase() + ' - ' + ago(s.Seconds || 0) + ' - ' + cpu + ' - ' + who;
-                    var info = document.createElement('div'); info.className = 'info';
-                    info.appendChild(nm); info.appendChild(meta);
-                    row.appendChild(st); row.appendChild(info);
-                    rows.appendChild(row);
+                    // One row per viewer; the stream's own cells span them. A stream nobody watches gets one row.
+                    var people = viewers.length ? viewers : [null];
+                    people.forEach(function (v, i) {
+                        var tr = document.createElement('tr');
+                        if (i === 0) {
+                            var span = people.length;
+                            // Status icons: green eye = watched, red dot = recording, amber hourglass = neither (stopping soon).
+                            // Class names are prefixed: Jellyfin's icon font turns a bare class like 'watch' into an extra icon.
+                            var ic = document.createElement('td'); ic.className = 'st'; ic.rowSpan = span;
+                            var icons = document.createElement('div'); icons.className = 'ptv-icons';
+                            function icon(name, cls, tip) {
+                                var e = document.createElement('span'); e.className = 'material-icons ' + cls; e.textContent = name; e.title = tip;
+                                icons.appendChild(e);
+                            }
+                            if (viewers.length) { icon('visibility', 'ptv-ic-watched', 'Being watched'); }
+                            if (recs.length) { icon('fiber_manual_record', 'ptv-ic-rec', 'Recording'); }
+                            if (!icons.childNodes.length) { icon('hourglass_bottom', 'ptv-ic-idle', 'Not watched or recorded - stopping soon'); }
+                            ic.appendChild(icons); tr.appendChild(ic);
+                            td(tr, s.Name, null, 'nm').rowSpan = span;
+                            td(tr, status.join(', '), statusSub.join(', ')).rowSpan = span;
+                            td(tr, (s.Region || '').toUpperCase()).rowSpan = span;
+                            td(tr, ago(s.Seconds || 0).replace(/^for /, '')).rowSpan = span;
+                            td(tr, s.FfmpegCpu == null ? 'restarting' : pct(s.FfmpegCpu)).rowSpan = span;
+                        }
+                        if (v) {
+                            td(tr, v.User);
+                            td(tr, v.Device || '-', [v.Client, v.Address].filter(Boolean).join(' · '));
+                            var pb = playback(v);
+                            td(tr, pb[0], pb[1]);
+                        } else {
+                            td(tr, recs.length ? 'Recording' : '-', null, 'ptv-dim');
+                            td(tr, recs.length ? 'Jellyfin server' : '-', null, 'ptv-dim');
+                            td(tr, '-', null, 'ptv-dim');
+                        }
+                        rows.appendChild(tr);
+                    });
                 });
-                if (!n) {
-                    var none = document.createElement('div'); none.className = 'ptv-stream meta'; none.style.opacity = '.7';
-                    none.textContent = 'Nothing is streaming right now.';
-                    rows.appendChild(none);
-                }
+                el('streamTable').style.display = n ? '' : 'none';
+                el('streamNone').style.display = n ? 'none' : '';
                 var plugin = Math.max(0, Math.min(100, r.FfmpegCpu || 0));
                 var total = r.MachineCpu == null ? null : Math.max(plugin, Math.min(100, r.MachineCpu));
                 var rest = total == null ? null : total - plugin;
@@ -946,13 +1072,168 @@
                 el('cpuPluginText').textContent = pct(plugin);
                 el('cpuRestText').textContent = rest == null ? 'n/a' : pct(rest);
                 el('cpuTotalText').textContent = 'CPU ' + (total == null ? '?' : pct(total)) + ' of ' + (r.Cores || '?') + ' cores';
+                renderOverview(r);
             }
             function pollStreams() { return api('PlutoTV/Streams').then(renderStreams, function () { }); }
             function startStreams() { if (!streamPoll) { pollStreams(); streamPoll = setInterval(pollStreams, 5000); } }
             function stopStreams() { if (streamPoll) { clearInterval(streamPoll); streamPoll = null; } }
             el('streamChip').addEventListener('click', function () {
-                showTab('channels');
+                showTab('status');
                 el('streamsCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+
+
+            // ---------- status tab: counters, coming up, channel cards ----------
+            var live = {}, stats = {}, gridView = { page: 0, size: 24 }, gridSig = '', upView = { page: 0, size: 5 }, lastUpcoming = null;
+            function norm(n) { return String(n || '').replace(/,/g, ' ').split(/\s+/).filter(Boolean).join(' ').toLowerCase(); }
+            function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+            function hm(d) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+            function dayName(d) {
+                var today = new Date(), tom = new Date(today.getTime() + 86400000), yest = new Date(today.getTime() - 86400000);
+                if (sameDay(d, today)) { return 'Today'; }
+                if (sameDay(d, tom)) { return 'Tomorrow'; }
+                if (sameDay(d, yest)) { return 'Yesterday'; }
+                return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+            }
+            function setN(id, v) { el(id).textContent = v == null ? '-' : v; }
+            function inLiveTv(c) { return c.State === 'working' || c.State === 'failing' || c.State === 'pending'; }
+
+            function renderOverview(r) {
+                setN('nWatching', r.Watching);
+                setN('nRecording', r.RecordingCount);
+                var up = r.Upcoming;
+                setN('nScheduled', up ? up.length : null);
+                live = {};
+                (r.Streams || []).forEach(function (s) {
+                    var k = norm(s.Name), x = live[k] || (live[k] = { watching: 0, rec: false });
+                    x.watching += (s.Watchers || []).length;
+                    x.rec = x.rec || !!(s.Recording && s.Recording.length);
+                });
+                stats = r.Stats || {};
+                renderUpcoming(up);
+                renderGrid();
+            }
+
+            function renderUpcoming(up) {
+                var box = el('upcomingBox');
+                box.innerHTML = '';
+                lastUpcoming = up;
+                if (!up || !up.length) {
+                    el('upPager').style.display = 'none';
+                    var none = document.createElement('div'); none.className = 'ptv-empty';
+                    none.textContent = up ? 'No recordings of Pluto channels are scheduled.' : 'Jellyfin did not say which recordings are scheduled.';
+                    box.appendChild(none);
+                    return;
+                }
+                var t = document.createElement('table'); t.className = 'ptv-plain';
+                t.innerHTML = '<thead><tr><th>Programme</th><th>Channel</th><th>When</th><th>Recording</th></tr></thead>';
+                var tb = document.createElement('tbody');
+                var pages = Math.max(1, Math.ceil(up.length / upView.size));
+                if (upView.page >= pages) { upView.page = pages - 1; }
+                var from = upView.page * upView.size;
+                up.slice(from, from + upView.size).forEach(function (u) {
+                    var tr = document.createElement('tr');
+                    var td1 = document.createElement('td');
+                    var nm = document.createElement('div'); nm.textContent = u.Title || 'Programme'; td1.appendChild(nm);
+                    if (u.Episode) { var ep = document.createElement('div'); ep.className = 'ep'; ep.textContent = u.Episode; td1.appendChild(ep); }
+                    var td2 = document.createElement('td'); td2.textContent = u.Channel;
+                    var s0 = new Date(u.Start), e0 = new Date(u.End);
+                    var td3 = document.createElement('td'); td3.textContent = dayName(s0) + ' ' + hm(s0) + ' to ' + hm(e0);
+                    var td4 = document.createElement('td');
+                    var pill = document.createElement('span'); pill.className = 'ptv-pill ' + (u.Series ? 'series' : 'once');
+                    pill.textContent = u.Series ? 'Series' : 'One-off';
+                    td4.appendChild(pill);
+                    [td1, td2, td3, td4].forEach(function (td) { tr.appendChild(td); });
+                    tb.appendChild(tr);
+                });
+                t.appendChild(tb);
+                box.appendChild(t);
+                el('upPager').style.display = '';
+                el('upPageInfo').textContent = (from + 1) + '-' + Math.min(from + upView.size, up.length) + ' of ' + up.length;
+                el('upPrev').disabled = upView.page === 0;
+                el('upNext').disabled = upView.page >= pages - 1;
+            }
+
+            function lastText(iso) {
+                if (!iso) { return 'never'; }
+                var d = new Date(iso);
+                if (isNaN(d)) { return 'never'; }
+                var day = dayName(d);
+                if (/^(Today|Yesterday)$/.test(day)) { return day.toLowerCase() + ' ' + hm(d); }
+                return d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' ' + hm(d);
+            }
+
+            function renderGrid() {
+                var list = channels.filter(inLiveTv);
+                setN('nChannels', channels.length ? list.length : null);
+                var q = el('gName').value.trim().toLowerCase();
+                if (q) { list = list.filter(function (c) { return c.Name.toLowerCase().indexOf(q) >= 0; }); }
+                var sort = el('gSort').value;
+                function st(c) { return stats[c.Key] || {}; }
+                function liveOf(c) { return live[norm(c.Name)]; }
+                list.sort(function (a, b) {
+                    // Channels streaming now come first, then the chosen order, then by name.
+                    var la = liveOf(a) ? 0 : 1, lb = liveOf(b) ? 0 : 1;
+                    if (la !== lb) { return la - lb; }
+                    var r = 0;
+                    if (sort === 'last') { r = (st(b).Last ? Date.parse(st(b).Last) : 0) - (st(a).Last ? Date.parse(st(a).Last) : 0); }
+                    else if (sort === 'count') { r = (st(b).Count || 0) - (st(a).Count || 0); }
+                    return r || a.Name.localeCompare(b.Name, undefined, { sensitivity: 'base' });
+                });
+                var pages = Math.max(1, Math.ceil(list.length / gridView.size));
+                if (gridView.page >= pages) { gridView.page = pages - 1; }
+                var from = gridView.page * gridView.size;
+                var shown = list.slice(from, from + gridView.size);
+                // Only rebuild the cards when something on them changed, so the logos don't flicker every poll.
+                var sig = gridView.page + '|' + iconVersion + '|' + list.length + '|' + shown.map(function (c) {
+                    var s = st(c), l = liveOf(c);
+                    return c.Key + ':' + (s.Count || 0) + ':' + (s.Last || '') + ':' + (l ? l.watching + (l.rec ? 'r' : '') : '');
+                }).join(',');
+                el('gridCount').textContent = channels.length ? '(' + channels.filter(inLiveTv).length + ' in Live TV)' : '';
+                el('gPageInfo').textContent = list.length ? (from + 1) + '-' + Math.min(from + gridView.size, list.length) + ' of ' + list.length : '';
+                el('gPrev').disabled = gridView.page === 0;
+                el('gNext').disabled = gridView.page >= pages - 1;
+                if (sig === gridSig) { return; }
+                gridSig = sig;
+                var grid = el('chGrid');
+                grid.innerHTML = '';
+                shown.forEach(function (c) {
+                    var s = st(c), l = liveOf(c);
+                    var card = document.createElement('div');
+                    card.className = 'ptv-chcard' + (l && l.rec ? ' rec' : l ? ' live' : '');
+                    var box = document.createElement('div'); box.className = 'ptv-logo';
+                    var img = document.createElement('img');
+                    var generated = ApiClient.getUrl('PlutoTV/icon/' + encodeURIComponent(c.Key) + '.png?v=' + iconVersion);
+                    img.loading = 'lazy'; img.alt = ''; img.referrerPolicy = 'no-referrer';
+                    img.onerror = function () { if (img.src !== generated) { img.src = generated; } else { img.style.display = 'none'; } };
+                    img.src = c.Logo || generated;
+                    box.appendChild(img); card.appendChild(box);
+                    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = c.Name; nm.title = c.Name; card.appendChild(nm);
+                    if (l) {
+                        var badges = document.createElement('div'); badges.className = 'badges';
+                        if (l.watching) { var b1 = document.createElement('span'); b1.className = 'ptv-badge watch'; b1.textContent = l.watching + ' watching'; badges.appendChild(b1); }
+                        if (l.rec) { var b2 = document.createElement('span'); b2.className = 'ptv-badge rec'; b2.textContent = 'recording'; badges.appendChild(b2); }
+                        if (badges.childNodes.length) { card.appendChild(badges); }
+                    }
+                    var l1 = document.createElement('div'); l1.className = 'ln'; l1.textContent = 'Last streamed: ' + (l ? 'now' : lastText(s.Last)); card.appendChild(l1);
+                    var l2 = document.createElement('div'); l2.className = 'ln'; l2.textContent = 'Times streamed: ' + (s.Count || 0); card.appendChild(l2);
+                    grid.appendChild(card);
+                });
+                if (!shown.length) {
+                    var none = document.createElement('div'); none.className = 'ptv-empty';
+                    none.textContent = channels.length ? 'No channels match.' : 'No channels yet. Refresh Channels on the Channels tab to load them.';
+                    grid.appendChild(none);
+                }
+            }
+            el('upSize').addEventListener('change', function () { upView.size = parseInt(el('upSize').value, 10) || 5; upView.page = 0; renderUpcoming(lastUpcoming); });
+            el('upPrev').addEventListener('click', function () { if (upView.page > 0) { upView.page--; renderUpcoming(lastUpcoming); } });
+            el('upNext').addEventListener('click', function () { upView.page++; renderUpcoming(lastUpcoming); });
+            el('gName').addEventListener('input', function () { gridView.page = 0; renderGrid(); });
+            el('gSort').addEventListener('change', function () { gridView.page = 0; renderGrid(); });
+            el('gPrev').addEventListener('click', function () { if (gridView.page > 0) { gridView.page--; renderGrid(); } });
+            el('gNext').addEventListener('click', function () { gridView.page++; renderGrid(); });
+            [].forEach.call(page.querySelectorAll('[data-go]'), function (b) {
+                b.addEventListener('click', function () { el(b.getAttribute('data-go')).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
             });
 
             // ---------- settings ----------
@@ -1025,10 +1306,10 @@
             });
 
             page.addEventListener('pageshow', function () {
-                var tab = 'channels', adv = false;
-                try { tab = sessionStorage.getItem('ptvTab') || 'channels'; adv = localStorage.getItem('ptvAdvanced') === '1'; } catch (e) { }
+                var tab = 'status', adv = false;
+                try { tab = sessionStorage.getItem('ptvTab') || 'status'; adv = localStorage.getItem('ptvAdvanced') === '1'; } catch (e) { }
                 setAdvanced(adv);
-                if (!adv && ['lineup', 'health', 'livetv', 'sources'].indexOf(tab) >= 0) { tab = 'channels'; }
+                if (!adv && ['lineup', 'health', 'livetv', 'sources'].indexOf(tab) >= 0) { tab = 'status'; }
                 showTab(tab);
                 loadConfig();
                 startStreams();
