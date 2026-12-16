@@ -121,6 +121,11 @@ public class PlaylistBuilder
 
                 if (p.Season.HasValue && p.Episode.HasValue && p.Season > 0 && p.Episode > 0)
                 {
+                    // Jellyfin only reads xmltv_ns (zero-based "season.episode.part"); it skips "onscreen".
+                    prog.Add(new XElement(
+                        "episode-num",
+                        new XAttribute("system", "xmltv_ns"),
+                        string.Create(CultureInfo.InvariantCulture, $"{p.Season - 1}.{p.Episode - 1}.")));
                     prog.Add(new XElement(
                         "episode-num",
                         new XAttribute("system", "onscreen"),
