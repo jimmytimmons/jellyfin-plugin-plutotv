@@ -34,7 +34,19 @@ restart Jellyfin; it fetches and checks your channels by itself and you're done.
   and re-checked every run, so they come back on their own when they start working.
 - **All regions, your choice of channels.** It lists the channels of every known Pluto region, but only the ones
   you tick are checked and sent to Jellyfin. Your own region(s) are ticked by default.
-- **Channels listed A to Z**, without channel numbers, in the plugin and in Jellyfin's guide.
+- **Channel numbers your way** (Lineup tab, off by default). Without numbers the channels are listed A to Z in
+  Jellyfin's guide. Turn them on to choose:
+  - **Pluto TV's own channel numbers**, as in Pluto's guide. Each region numbers its channels separately, so when
+    two regions' channels share a number, the one from the region listed first keeps it and the others get a
+    sub-number, such as 50.1.
+  - **Sequential numbers**: 1, 2, 3 and so on over the channels sent to Jellyfin, in alphabetical order.
+  - An **offset** added to either scheme, for example 1000 to put Pluto after another tuner's channels.
+  - **Your own number for any channel**, typed in the No. column of the Channels tab. It replaces the scheme's
+    number, without the offset.
+- **You choose when Jellyfin updates.** Ticking channels, typing channel numbers and saving Lineup settings that
+  change the channel list (numbering, regions, groups, filters) don't refresh anything by themselves. The Channels
+  tab lists the pending changes and highlights **Refresh Channels**. The list clears once Jellyfin has fetched the
+  guide, from that button or a scheduled refresh.
 - **A Status tab** that opens first and shows what is going on right now (screenshots below):
   - **Counters** for how many people are watching, recordings in progress, scheduled recordings and channels in
     Live TV. Only Pluto channels are counted, so other Live TV sources on the same server don't get mixed in.
@@ -48,7 +60,8 @@ restart Jellyfin; it fetches and checks your channels by itself and you're done.
   - **Channels**: a card for each channel in Live TV with its logo, when it last streamed and how many times it has
     streamed, with search, sorting and pages. Channels streaming now come first, marked *watching* or *recording*.
 - **A proper channel manager** on the Channels tab: searchable, sortable, filterable table with logos,
-  descriptions, status and checkboxes, totals you can click to filter, and when the last refresh ran.
+  channel numbers, descriptions, status and checkboxes, totals you can click to filter, and when the last refresh
+  ran, with the Refresh Channels button beside it.
 - **Active streams at a glance.** A chip at the top of every tab shows how many Pluto streams are running.
 - **A live activity log** on the Log tab: timestamped and colour-coded, it shows streams starting and stopping, ad
   breaks, stitching between pieces, silence fills, refreshes and every channel that fails its check.
