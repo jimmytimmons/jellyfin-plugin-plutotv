@@ -9,6 +9,22 @@
     "imageUrl": "https://raw.githubusercontent.com/tescophil/jellyfin-plugin-plutotv/main/assets/logo.png",
     "versions": [
       {
+        "version": "1.1.18.12",
+        "changelog": "## Changes\n\n- **Season and episode numbers now reach Jellyfin.** The guide wrote episode numbers only as\n  `<episode-num system=\"onscreen\">`, which Jellyfin's XMLTV reader skips, so every recording had no season or\n  episode. Recordings were named with a date instead of `SxxExx`, TVDB could not match them (\"Episode SnullEnull\n  not found\"), and the library kept adding and removing placeholder episodes on each refresh. The guide now also\n  writes `<episode-num system=\"xmltv_ns\">`, which Jellyfin reads. New recordings of numbered shows are named like\n  `Counting Cars S06E08 - Blinged Out Blazer` and match TVDB. Programmes Pluto doesn't number are unchanged.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/tescophil/jellyfin-plugin-plutotv/releases/download/v1.1.18/pluto-tv_1.1.18.12.zip",
+        "checksum": "a33e2aaa4a2c122e39d4b01f9dbdb069",
+        "timestamp": "2026-12-16T10:04:56Z"
+      },
+      {
+        "version": "1.1.18.11",
+        "changelog": "Build for Jellyfin 10.11.x.\n\n## Changes\n\n- **Season and episode numbers now reach Jellyfin.** The guide wrote episode numbers only as\n  `<episode-num system=\"onscreen\">`, which Jellyfin's XMLTV reader skips, so every recording had no season or\n  episode. Recordings were named with a date instead of `SxxExx`, TVDB could not match them (\"Episode SnullEnull\n  not found\"), and the library kept adding and removing placeholder episodes on each refresh. The guide now also\n  writes `<episode-num system=\"xmltv_ns\">`, which Jellyfin reads. New recordings of numbered shows are named like\n  `Counting Cars S06E08 - Blinged Out Blazer` and match TVDB. Programmes Pluto doesn't number are unchanged.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/tescophil/jellyfin-plugin-plutotv/releases/download/v1.1.18/pluto-tv_1.1.18.11.zip",
+        "checksum": "293351c694523011bfa7cebd1523ae38",
+        "timestamp": "2026-12-16T10:04:56Z"
+      },
+      {
         "version": "1.1.17.12",
         "changelog": "## Changes\n\n- **Channel numbers.** A new *Channel numbers* section on the Lineup tab (Show advanced):\n  - **Show channel numbers** turns numbers on. It is off by default, so nothing changes until you turn it on.\n  - **Use Pluto TV's channel numbers** uses the numbers from Pluto's own guide. When channels from more than one\n    region would share a number, the one from the region listed first keeps it and the others get a sub-number,\n    such as 50.1.\n  - **Sequential channel numbers** numbers the channels sent to Jellyfin 1, 2, 3... in alphabetical order.\n  - **Offset** is added to every number from the scheme, for example 1000 to put Pluto TV after another tuner.\n  - In the Channels tab, a new **No.** column shows each channel's number and lets you type your own. A number set\n    there replaces the scheme's, without the offset; clear it or click \u21ba to go back.\n- **Refresh Channels** has moved next to the last refresh line, above the channel table.\n- **Pending channel list changes.** Ticking or unticking channels, and typing channel numbers, in the Channels tab\n  saves straight away without starting a refresh. The box above the table lists the changes waiting and highlights\n  Refresh Channels. Saving Lineup settings that change the channel list (numbering, regions, groups, filters) is\n  listed the same way. Nothing refreshes by itself: the list clears once Jellyfin fetches the guide, from Refresh\n  Channels or a scheduled refresh.",
         "targetAbi": "12.0.0.0",
