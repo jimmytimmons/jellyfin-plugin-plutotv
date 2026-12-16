@@ -11,6 +11,7 @@ public class LiveTvStartup : IHostedService
 {
     private readonly LiveTvRegistrar _registrar;
     private readonly ITaskManager _taskManager;
+    private Dictionary<string, string>? _lineup;
 
     public LiveTvStartup(LiveTvRegistrar registrar, ITaskManager taskManager)
     {
@@ -25,6 +26,7 @@ public class LiveTvStartup : IHostedService
         _registrar.Ensure();
         if (Plugin.Instance != null)
         {
+            _lineup = PendingChanges.LineupSettings(Plugin.Instance.Configuration);
             Plugin.Instance.ConfigurationChanged += OnConfigurationChanged;
         }
 
@@ -41,7 +43,24 @@ public class LiveTvStartup : IHostedService
         return Task.CompletedTask;
     }
 
-    private void OnConfigurationChanged(object? sender, MediaBrowser.Model.Plugins.BasePluginConfiguration e) => _registrar.Ensure();
+    private void OnConfigurationChanged(object? sender, MediaBrowser.Model.Plugins.BasePluginConfiguration e)
+    {
+        _registrar.Ensure();
+
+        // A Lineup settings save that changes the channel list Jellyfin gets is listed as a pending change; it
+        // reaches Jellyfin with its next guide refresh (no refresh is started here).
+        if (e is Configuration.PluginConfiguration cfg)
+        {
+            var lineup = PendingChanges.LineupSettings(cfg);
+            var changes = _lineup == null ? new List<string>() : PendingChanges.Describe(_lineup, lineup);
+            _lineup = lineup;
+            if (changes.Count > 0)
+            {
+                Activity.Add(ActivityKind.Info, string.Join("; ", changes) + "; waiting for a guide refresh");
+                PendingChanges.Add(changes.ToArray());
+            }
+        }
+    }
 
     /// <summary>
     /// 1.1.4 made 48 hours of guide and one refresh a day at 3am the defaults. Settings still on the old defaults

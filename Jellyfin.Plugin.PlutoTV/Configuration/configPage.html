@@ -113,11 +113,32 @@
             background: rgba(128,128,128,.15); color: inherit; border: 1px solid var(--ptv-line); }
         #PlutoConfigPage .ptv-tools .ptv-search input:focus { outline: none; border-color: var(--ptv-accent); }
         #PlutoConfigPage .ptv-tools button { margin: 0; font-size: .9em; }
-        #PlutoConfigPage .ptv-tools .ptv-refresh { display: inline-flex; align-items: center; gap: .35em; }
-        #PlutoConfigPage .ptv-tools .ptv-refresh .material-icons { font-size: 1.2em; }
         #PlutoConfigPage .ptv-tablecard .ptv-pager { margin-top: .9em; }
         #PlutoConfigPage .ptv-tools .ptv-spacer { flex: 1 1 auto; }
 
+        #PlutoConfigPage .ptv-runbar .ptv-summary-line { flex: 1 1 auto; min-width: 0; }
+        #PlutoConfigPage .ptv-runbar .ptv-refresh { margin: 0; font-size: .9em; display: inline-flex; align-items: center; gap: .35em; flex: none; }
+        #PlutoConfigPage .ptv-runbar .ptv-refresh .material-icons { font-size: 1.2em; }
+        #PlutoConfigPage .ptv-pending { flex: 1 1 100%; display: flex; gap: .7em; align-items: flex-start; padding: .7em .9em; border-radius: 8px;
+            background: rgba(230,170,40,.12); border: 1px solid rgba(230,170,40,.45); border-left: 4px solid #e6aa28; }
+        #PlutoConfigPage .ptv-pending .material-icons { color: #f3c55c; }
+        #PlutoConfigPage .ptv-pending-title { font-weight: 600; color: #f3c55c; }
+        #PlutoConfigPage .ptv-pending ul { margin: .3em 0 0; padding-left: 1.2em; opacity: .85; font-size: .92em; }
+        #PlutoConfigPage .ptv-attn { box-shadow: 0 0 0 3px rgba(230,170,40,.55); }
+        #PlutoConfigPage .ptv-radio { display: flex; gap: .7em; align-items: flex-start; margin: .7em 0 .2em 2.1em; cursor: pointer; }
+        #PlutoConfigPage .ptv-radio input { width: 1.15em; height: 1.15em; margin: .15em 0 0; accent-color: var(--ptv-accent); flex: none; }
+        #PlutoConfigPage .ptv-radio .fieldDescription { margin-top: .2em; }
+        #PlutoConfigPage .ptv-indent { margin-left: 2.1em; }
+        #PlutoConfigPage .ptv-off { opacity: .45; pointer-events: none; }
+        #PlutoConfigPage .ptv-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        #PlutoConfigPage .ptv-numedit { display: flex; align-items: center; gap: .3em; }
+        #PlutoConfigPage .ptv-numedit input { width: 4.6em; box-sizing: border-box; padding: .35em .45em; font: inherit; font-size: .92em;
+            background: rgba(128,128,128,.15); color: inherit; border: 1px solid var(--ptv-line); border-radius: 4px; }
+        #PlutoConfigPage .ptv-numedit input:focus { outline: none; border-color: var(--ptv-accent); }
+        #PlutoConfigPage .ptv-numedit input.custom { border-color: var(--ptv-accent); color: #7fd3f0; }
+        #PlutoConfigPage .ptv-numedit input:disabled { opacity: .45; }
+        #PlutoConfigPage .ptv-numreset { background: none; border: 0; color: inherit; opacity: .7; cursor: pointer; font-size: 1.1em; padding: 0 .2em; }
+        #PlutoConfigPage .ptv-numreset:hover { opacity: 1; color: var(--ptv-accent); }
         #PlutoConfigPage .ptv-tablewrap { overflow-x: auto; border: 1px solid var(--ptv-line); border-radius: 10px; }
         #PlutoConfigPage table.ptv-table { width: 100%; border-collapse: collapse; }
         #PlutoConfigPage .ptv-table th, #PlutoConfigPage .ptv-table td { text-align: left; padding: .5em .7em; vertical-align: middle; }
@@ -314,10 +335,17 @@
                 <div id="countLine" class="ptv-stats"></div>
 
                 <div class="ptv-card ptv-runbar">
-                    <div id="summaryLine" class="ptv-sub" style="flex:1 1 100%"></div>
+                    <div id="summaryLine" class="ptv-sub ptv-summary-line"></div>
+                        <button id="btnRefresh" is="emby-button" type="button" class="raised button-submit ptv-refresh" title="Fetch Pluto's channels and guide again and check which channels stream">
+                            <span class="material-icons refresh" aria-hidden="true"></span><span>Refresh Channels</span>
+                        </button>
                     <div id="progressBox" class="ptv-progress" style="display:none">
                         <div class="ptv-track"><div id="progressFill" class="ptv-fill"></div></div>
                         <div id="progressText" class="ptv-progress-text"></div>
+                    </div>
+                    <div id="pendingBox" class="ptv-pending" style="display:none">
+                        <span class="material-icons pending_actions" aria-hidden="true"></span>
+                        <div><div id="pendingTitle" class="ptv-pending-title"></div><ul id="pendingList"></ul></div>
                     </div>
                     <div id="actionMessage" class="ptv-sub" style="flex:1 1 100%;color:var(--ptv-accent)"></div>
                 </div>
@@ -330,9 +358,6 @@
                             <input id="fName" type="text" placeholder="Search channels" />
                         </div>
                         <span class="ptv-spacer"></span>
-                        <button id="btnRefresh" is="emby-button" type="button" class="raised button-submit ptv-refresh" title="Fetch Pluto's channels and guide again and check which channels stream">
-                            <span class="material-icons refresh" aria-hidden="true"></span><span>Refresh Channels</span>
-                        </button>
                         <button id="btnIncludeShown" is="emby-button" type="button" class="raised" title="Tick every channel in the list below"><span>Include all shown</span></button>
                         <button id="btnExcludeShown" is="emby-button" type="button" class="raised" title="Untick every channel in the list below"><span>Exclude all shown</span></button>
                         <button id="btnResetShown" is="emby-button" type="button" class="raised" title="Let your region and filter settings decide again"><span>Reset to filters</span></button>
@@ -344,6 +369,7 @@
                                 <tr class="ptv-head">
                                     <th data-sort="Included" title="Ticked channels are checked and sent to Jellyfin">&#10003;<span class="arrow"></span></th>
                                     <th style="cursor:default"></th>
+                                    <th data-sort="Number" title="The channel number shown in Jellyfin">No.<span class="arrow"></span></th>
                                     <th data-sort="Name">Channel<span class="arrow"></span></th>
                                     <th data-sort="Region">Region<span class="arrow"></span></th>
                                     <th data-sort="Group">Group<span class="arrow"></span></th>
@@ -351,6 +377,7 @@
                                     <th data-sort="Error" class="ptv-col-wide">Last problem<span class="arrow"></span></th>
                                 </tr>
                                 <tr class="ptv-filter">
+                                    <th></th>
                                     <th></th>
                                     <th></th>
                                     <th></th>
@@ -407,6 +434,27 @@
                         <div class="fieldDescription">
                             Channels outside your regions above are listed but not checked or sent to Jellyfin until you tick them in the Channels tab.
                             The list of regions is on the Sources tab.
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="verticalSection">
+                        <legend>Channel numbers</legend>
+                        <label class="emby-checkbox-label"><input id="ShowChannelNumbers" type="checkbox" is="emby-checkbox" /><span>Show channel numbers</span></label>
+                        <div class="fieldDescription ptv-indent">Without numbers, Jellyfin shows just the channel names, in alphabetical order.</div>
+                        <div id="numberOptions">
+                            <label class="ptv-radio"><input type="radio" name="ChannelNumbering" value="Pluto" />
+                                <span><span>Use Pluto TV's channel numbers</span>
+                                <span class="fieldDescription" style="display:block">The numbers Pluto TV gives its channels in its own guide. Each region has its own numbers, so when channels from more than one region would share a number, the one from the region listed first keeps it and the others get a sub-number, such as 50.1. Channels Pluto gives no number to go unnumbered.</span></span></label>
+                            <label class="ptv-radio"><input type="radio" name="ChannelNumbering" value="Sequential" />
+                                <span><span>Sequential channel numbers</span>
+                                <span class="fieldDescription" style="display:block">Numbers the channels sent to Jellyfin 1, 2, 3 and so on, in alphabetical order. Numbers move up or down when channels are added or hidden.</span></span></label>
+                            <div class="inputContainer ptv-indent" style="margin-top:1em">
+                                <label class="inputLabel inputLabelUnfocused" for="ChannelNumberOffset">Offset</label>
+                                <input id="ChannelNumberOffset" is="emby-input" type="number" min="0" max="9000" step="1" />
+                                <div class="fieldDescription">Added to every number in the scheme above, for example 1000 to put the Pluto TV channels after another tuner's. 0 leaves the numbers as they are.</div>
+                            </div>
+                            <div class="fieldDescription ptv-indent">You can also give any channel its own number in the Channels tab. A number set there replaces the scheme's, and the offset isn't added to it.
+                                After you save, the change is listed as pending on the Channels tab until Jellyfin next refreshes its guide (click Refresh Channels there).</div>
                         </div>
                     </fieldset>
 
@@ -606,7 +654,7 @@
             var lastShowRunning = false;
 
             var channels = [];
-            var view = { sort: 'Name', dir: 1, page: 0, size: 25 };
+            var view = { sort: 'Name', dir: 1, page: 0, size: 25 }, numbersOn = false;
             var poll = null;
             var pollGraceUntil = 0;
             var lastRefreshStamp = null;
@@ -747,6 +795,61 @@
                 fillSelect('fState', STATE_ORDER.filter(function (k) { return present[k]; }).map(function (k) { return { value: STATE_LABEL[k], label: STATE_LABEL[k] }; }), 'All statuses');
             }
 
+            function shownNumber(c) { return numbersOn ? (c.CustomNumber || c.SchemeNumber || '') : ''; }
+            function sortValue(c, key) {
+                if (key === 'State') { return STATE_ORDER.indexOf(c.State); }
+                if (key === 'Included') { return c.Included ? 0 : 1; }
+                if (key === 'Number') { var n = shownNumber(c); return n ? parseFloat(n) : 1e9; }
+                return c[key] == null ? '' : c[key];
+            }
+
+            function numberCell(c) {
+                var td = document.createElement('td'); td.className = 'ptv-num';
+                var box = document.createElement('div'); box.className = 'ptv-numedit';
+                var input = document.createElement('input'); input.type = 'text'; input.inputMode = 'decimal'; input.maxLength = 9;
+                var editable = numbersOn && c.Published;
+                input.value = editable ? (c.CustomNumber || c.SchemeNumber || '') : '';
+                input.placeholder = editable ? (c.SchemeNumber || '') : '';
+                if (c.CustomNumber && editable) { input.classList.add('custom'); }
+                input.disabled = !editable;
+                input.title = !numbersOn ? 'Channel numbers are off. Turn them on in the Lineup tab (Show advanced).'
+                    : !c.Published ? 'Only channels sent to Jellyfin get a number.'
+                    : c.CustomNumber ? 'Set by hand (the numbering scheme gives ' + (c.SchemeNumber || 'none') + '). Clear it to go back.'
+                    : 'From the numbering scheme. Type a number to set it by hand.';
+                function save() {
+                    var v = input.value.trim();
+                    if (v === (c.CustomNumber || c.SchemeNumber || '')) { return; }
+                    if (v === (c.SchemeNumber || '') && !c.CustomNumber) { return; }
+                    if (v && !/^\d{1,5}(\.\d{1,3})?$/.test(v)) {
+                        setMessage('actionMessage', 'Channel numbers are a whole number, optionally with a sub-number, such as 101 or 101.1.');
+                        input.value = c.CustomNumber || c.SchemeNumber || '';
+                        return;
+                    }
+                    setNumber(c, v === c.SchemeNumber ? '' : v);
+                }
+                input.addEventListener('change', save);
+                input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { input.blur(); } });
+                box.appendChild(input);
+                if (c.CustomNumber && editable) {
+                    var reset = document.createElement('button'); reset.type = 'button'; reset.className = 'ptv-numreset'; reset.textContent = '\u21BA';
+                    reset.title = 'Go back to the numbering scheme\'s number (' + (c.SchemeNumber || 'none') + ')';
+                    reset.addEventListener('click', function () { setNumber(c, ''); });
+                    box.appendChild(reset);
+                }
+                td.appendChild(box);
+                return td;
+            }
+
+            function setNumber(c, number) {
+                ApiClient.fetch({
+                    url: ApiClient.getUrl('PlutoTV/ChannelNumber'), type: 'POST', dataType: 'json',
+                    data: JSON.stringify({ Key: c.Key, Number: number }), contentType: 'application/json'
+                }).then(function (r) {
+                    setMessage('actionMessage', '');
+                    forceRender = true; refreshStatus();
+                }, function () { setMessage('actionMessage', 'Could not change ' + c.Name + '\'s number.'); forceRender = true; refreshStatus(); });
+            }
+
             function filtered() {
                 var name = el('fName').value.trim().toLowerCase(),
                     region = el('fRegion').value, group = el('fGroup').value, state = el('fState').value,
@@ -761,8 +864,7 @@
                 });
                 var key = view.sort;
                 rows.sort(function (a, b) {
-                    var x = key === 'State' ? STATE_ORDER.indexOf(a.State) : key === 'Included' ? (a.Included ? 0 : 1) : (a[key] == null ? '' : a[key]);
-                    var y = key === 'State' ? STATE_ORDER.indexOf(b.State) : key === 'Included' ? (b.Included ? 0 : 1) : (b[key] == null ? '' : b[key]);
+                    var x = sortValue(a, key), y = sortValue(b, key);
                     var r = (typeof x === 'number' && typeof y === 'number') ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' });
                     return (r || a.Name.localeCompare(b.Name, undefined, { sensitivity: 'base' }) || a.Region.localeCompare(b.Region)) * view.dir;
                 });
@@ -795,6 +897,7 @@
                     img.src = c.Logo || generated;
                     box.appendChild(img);
                     logoTd.appendChild(box); tr.appendChild(logoTd);
+                    tr.appendChild(numberCell(c));
 
                     function cell(text) { var td = document.createElement('td'); td.textContent = text; tr.appendChild(td); return td; }
                     var nameTd = document.createElement('td');
@@ -816,7 +919,7 @@
                 });
                 if (!rows.length) {
                     var tr = document.createElement('tr'), td = document.createElement('td');
-                    td.colSpan = 7; td.textContent = channels.length ? 'No channels match the filters.' : 'No channels yet. Click "Refresh Channels" to load the channels for your region.';
+                    td.colSpan = 8; td.textContent = channels.length ? 'No channels match the filters.' : 'No channels yet. Click "Refresh Channels" to load the channels for your region.';
                     tr.appendChild(td); body.appendChild(tr);
                 }
                 el('pageInfo').textContent = rows.length ? ((from + 1) + '-' + Math.min(from + view.size, rows.length) + ' of ' + rows.length +
@@ -880,10 +983,8 @@
                 });
                 el('welcome').style.display = !channels.length && !running ? '' : 'none';
                 box.style.display = channels.length ? '' : 'none';
-                // Refresh Channels lives in this bar, so the bar always shows; the rest needs channels to act on.
-                ['tableSearch', 'btnIncludeShown', 'btnExcludeShown', 'btnResetShown'].forEach(function (id) {
-                    el(id).style.display = channels.length ? '' : 'none';
-                });
+                // The search and the bulk buttons need channels to act on.
+                el('tableTools').style.display = channels.length ? '' : 'none';
             }
 
             function selectKeys(keys, include) {
@@ -892,7 +993,7 @@
                     url: ApiClient.getUrl('PlutoTV/Select'), type: 'POST', dataType: 'json',
                     data: JSON.stringify({ Keys: keys, Include: include }), contentType: 'application/json'
                 }).then(function () {
-                    setMessage('actionMessage', keys.length + ' channel' + (keys.length === 1 ? '' : 's') + ' updated. They are checked and sent to Jellyfin from the next refresh.');
+                    setMessage('actionMessage', '');
                     forceRender = true;
                     return refreshStatus();
                 });
@@ -913,6 +1014,7 @@
                     if (run.Note) { parts.push(run.Note); }
                 }
                 el('summaryLine').textContent = parts.join(' - ') || 'No refresh has run yet.';
+                renderPending(status.PendingChanges || []);
 
                 var samples = (run && run.Samples) || [];
                 el('Samples').value = samples.join('\n\n');
@@ -933,11 +1035,13 @@
                 }
 
                 var stamp = String(status.LastRefresh) + '|' + (run ? run.Finished : '');
-                var changed = forceRender || stamp !== lastRefreshStamp || wasRunning !== !!status.Running || !channels.length;
+                var nowOn = !!status.ShowChannelNumbers;
+                var changed = forceRender || nowOn !== numbersOn || stamp !== lastRefreshStamp || wasRunning !== !!status.Running || !channels.length;
                 forceRender = false;
                 lastRefreshStamp = stamp;
                 wasRunning = !!status.Running;
                 if (changed) {
+                    numbersOn = nowOn;
                     channels = status.Channels || [];
                     rebuildFilterOptions();
                     if (!defaultFilterApplied && channels.length) {
@@ -956,11 +1060,27 @@
                 renderCounts(showRunning);
 
                 var graceActive = Date.now() < pollGraceUntil;
-                if ((status.Running || graceActive) && !poll) {
-                    poll = setInterval(refreshStatus, 2000);
-                } else if (!status.Running && !graceActive && poll) {
+                // While changes wait, keep checking so the box clears once Jellyfin fetches the guide.
+                var keepPolling = status.Running || graceActive || pendingCount > 0;
+                if (keepPolling && !poll) {
+                    poll = setInterval(refreshStatus, 3000);
+                } else if (!keepPolling && poll) {
                     clearInterval(poll); poll = null;
                 }
+            }
+
+            var pendingCount = 0;
+            function renderPending(pending) {
+                pendingCount = pending.length;
+                el('pendingBox').style.display = pending.length ? '' : 'none';
+                el('pendingTitle').textContent = pending.length === 1
+                    ? 'There is 1 pending change to the channel list. Refresh Channels to send it to Jellyfin.'
+                    : 'There are ' + pending.length + ' pending changes to the channel list. Refresh Channels to send them to Jellyfin.';
+                var ul = el('pendingList');
+                ul.innerHTML = '';
+                pending.slice(-8).forEach(function (p) { var li = document.createElement('li'); li.textContent = p; ul.appendChild(li); });
+                if (pending.length > 8) { var more = document.createElement('li'); more.textContent = '... and ' + (pending.length - 8) + ' earlier'; ul.insertBefore(more, ul.firstChild); }
+                el('btnRefresh').classList.toggle('ptv-attn', pending.length > 0);
             }
 
             function refreshStatus() { return api('PlutoTV/Status').then(renderStatus); }
@@ -1242,9 +1362,17 @@
             var numFields = { GuideHours: 48, FailureThreshold: 2, CheckConcurrency: 4 };
             var boolFields = ['HealthChecksEnabled', 'DeepCheckWithFfmpeg', 'TreatEndlistAsFailure', 'ExcludeFailingChannels', 'UsePlutoCategories', 'FetchAllRegions', 'RefreshJellyfinGuide', 'CaptureStreams', 'GuideProgrammePictures'];
 
+            function syncNumberOptions() { el('numberOptions').classList.toggle('ptv-off', !el('ShowChannelNumbers').checked); }
+            el('ShowChannelNumbers').addEventListener('change', syncNumberOptions);
+
             function loadConfig() {
                 Dashboard.showLoadingMsg();
                 ApiClient.getPluginConfiguration(pluginId).then(function (c) {
+                    el('ShowChannelNumbers').checked = !!c.ShowChannelNumbers;
+                    var scheme = c.ChannelNumbering === 'Sequential' ? 'Sequential' : 'Pluto';
+                    [].forEach.call(page.querySelectorAll('input[name=ChannelNumbering]'), function (r) { r.checked = r.value === scheme; });
+                    el('ChannelNumberOffset').value = c.ChannelNumberOffset || 0;
+                    syncNumberOptions();
                     textFields.forEach(function (f) { el(f).value = c[f] || (f === 'GroupBy' ? 'genre' : f === 'Regions' ? 'local' : f === 'VideoMode' ? 'Copy' : ''); });
                     Object.keys(numFields).forEach(function (f) { el(f).value = c[f]; });
                     boolFields.forEach(function (f) { el(f).checked = !!c[f]; });
@@ -1252,6 +1380,7 @@
                     return api('PlutoTV/Defaults');
                 }).then(function (d) {
                     sourceFields.forEach(function (f) { el(f).placeholder = d[f] || ''; });
+                    forceRender = true;
                     return refreshStatus();
                 });
             }
@@ -1266,6 +1395,10 @@
                         c[f] = isNaN(n) ? numFields[f] : n;
                     });
                     boolFields.forEach(function (f) { c[f] = el(f).checked; });
+                    c.ShowChannelNumbers = el('ShowChannelNumbers').checked;
+                    var picked = page.querySelector('input[name=ChannelNumbering]:checked');
+                    c.ChannelNumbering = picked ? picked.value : 'Pluto';
+                    c.ChannelNumberOffset = Math.max(0, parseInt(el('ChannelNumberOffset').value, 10) || 0);
                     ApiClient.updatePluginConfiguration(pluginId, c).then(function (result) {
                         Dashboard.processPluginConfigurationUpdateResult(result);
                         loadConfig();

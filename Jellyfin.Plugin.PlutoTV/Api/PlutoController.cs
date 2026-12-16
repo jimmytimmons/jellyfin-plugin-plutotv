@@ -101,7 +101,17 @@ public class PlutoController : ControllerBase
         }
 
         await _service.EnsureChannelsAsync(ct).ConfigureAwait(false);
-        return Content(_builder.BuildXmltv(BaseUrl(), Cfg, region), "application/xml", Encoding.UTF8);
+        var xml = _builder.BuildXmltv(BaseUrl(), Cfg, region);
+
+        // Jellyfin reads the playlist just before the guide, so changes waiting for a guide refresh are in now.
+        if (Cfg.PendingChannelChanges is { Length: > 0 } pending)
+        {
+            Cfg.PendingChannelChanges = Array.Empty<string>();
+            Plugin.Instance!.SaveConfiguration();
+            Activity.Add(ActivityKind.Refresh, $"Jellyfin picked up {pending.Length} channel list change{(pending.Length == 1 ? string.Empty : "s")}");
+        }
+
+        return Content(xml, "application/xml", Encoding.UTF8);
     }
 
     /// <summary>Generated logo (initials on a coloured background) for channels Pluto gives no logo for.</summary>
@@ -511,6 +521,10 @@ public class PlutoController : ControllerBase
         var cfg = Cfg;
         var health = _store.GetHealth();
         var (lastRefresh, lastRun) = _store.GetRunInfo();
+        var published = _store.GetVisible(cfg, null);
+        var schemeNumbers = cfg.ShowChannelNumbers ? ChannelNumbers.SchemeNumbers(cfg, published) : new Dictionary<string, string>();
+        var customNumbers = ChannelNumbers.Overrides(cfg);
+        var publishedKeys = published.Select(v => v.Channel.Key).ToHashSet(StringComparer.Ordinal);
         var channels = _store.GetViews(cfg).Select(v =>
         {
             health.TryGetValue(v.Channel.Key, out var h);
@@ -544,6 +558,10 @@ public class PlutoController : ControllerBase
                 v.Overridden,
                 State = state,
                 Failures = h?.ConsecutiveFailures ?? 0,
+                PlutoNumber = v.Channel.Number > 0 ? v.Channel.Number : (int?)null,
+                Published = publishedKeys.Contains(v.Channel.Key),
+                SchemeNumber = schemeNumbers.TryGetValue(v.Channel.Key, out var scheme) ? scheme : null,
+                CustomNumber = customNumbers.TryGetValue(v.Channel.Key, out var custom) ? custom : null,
                 Error = v.Included ? (h?.LastAttemptError ?? h?.LastError) : null
             };
         }).ToList();
@@ -557,6 +575,8 @@ public class PlutoController : ControllerBase
             Phase = _service.Phase,
             LastRefresh = lastRefresh,
             LastRun = lastRun,
+            cfg.ShowChannelNumbers,
+            PendingChanges = cfg.PendingChannelChanges ?? Array.Empty<string>(),
             Channels = channels
         });
     }
@@ -574,8 +594,64 @@ public class PlutoController : ControllerBase
     [Authorize(Policy = "RequiresElevation")]
     public IActionResult Select([FromBody] SelectRequest request)
     {
-        _store.SetSelection(request.Keys ?? new List<string>(), request.Include);
-        return Ok(new { Changed = request.Keys?.Count ?? 0 });
+        var keys = (request.Keys ?? new List<string>()).ToHashSet(StringComparer.Ordinal);
+        _store.SetSelection(keys, request.Include);
+        if (keys.Count > 0)
+        {
+            var names = _store.GetChannels().Where(c => keys.Contains(c.Key)).Select(c => c.Name + " (" + c.Region.ToUpperInvariant() + ")").ToList();
+            var what = names.Count is > 0 and <= 5 ? string.Join(", ", names) : keys.Count + " channels";
+            var change = request.Include switch
+            {
+                true => "Included " + what,
+                false => "Excluded " + what,
+                _ => what + " back to following the filters"
+            };
+            Activity.Add(ActivityKind.Info, change + "; waiting for a guide refresh");
+            PendingChanges.Add(change);
+        }
+
+        return Ok(new { Changed = keys.Count });
+    }
+
+    public class ChannelNumberRequest
+    {
+        public string Key { get; set; } = string.Empty;
+
+        /// <summary>The channel's number, or empty to go back to the numbering scheme's.</summary>
+        public string? Number { get; set; }
+    }
+
+    /// <summary>Sets a channel's number by hand, or puts it back to the numbering scheme's.</summary>
+    [HttpPost("ChannelNumber")]
+    [Authorize(Policy = "RequiresElevation")]
+    public IActionResult SetChannelNumber([FromBody] ChannelNumberRequest request)
+    {
+        var plugin = Plugin.Instance!;
+        var channel = _store.GetChannels().FirstOrDefault(c => c.Key == request.Key);
+        var number = request.Number?.Trim();
+        if (channel == null || (!string.IsNullOrEmpty(number) && !ChannelNumbers.IsValid(number)))
+        {
+            return BadRequest(new { Message = "Channel numbers are a whole number, optionally with a sub-number, such as 101 or 101.1." });
+        }
+
+        var cfg = plugin.Configuration;
+        var overrides = ChannelNumbers.Overrides(cfg)
+            .Where(o => o.Key != channel.Key)
+            .Select(o => o.Key + "=" + o.Value)
+            .ToList();
+        if (!string.IsNullOrEmpty(number))
+        {
+            overrides.Add(channel.Key + "=" + number);
+        }
+
+        cfg.ChannelNumberOverrides = overrides.Order(StringComparer.Ordinal).ToArray();
+        var change = string.IsNullOrEmpty(number)
+            ? channel.Name + ": number set back to the numbering scheme's"
+            : channel.Name + ": number set to " + number;
+        Activity.Add(ActivityKind.Info, change + "; waiting for a guide refresh");
+        PendingChanges.Add(change);
+        var now = ChannelNumbers.For(cfg, _store.GetVisible(cfg, null));
+        return Ok(new { Number = now.TryGetValue(channel.Key, out var n) ? n : null });
     }
 
     [HttpPost("Refresh")]
