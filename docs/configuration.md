@@ -37,7 +37,7 @@ channel Pluto lists.
   untick by hand stays that way. Channels you have not touched follow your region and exclusion settings.
   Changes are saved straight away but wait for the next refresh: the box above the table lists them as pending
   changes and highlights **Refresh Channels** until Jellyfin has fetched the guide (from that button, a scheduled
-  refresh or a settings save). A newly ticked channel shows as *Pending check* until it has been checked.
+  refresh). Nothing refreshes by itself. A newly ticked channel shows as *Pending check* until it has been checked.
 - **Include all shown / Exclude all shown / Follow filters for shown**: apply to every channel that matches the
   current table filters (across all pages, not just the visible page). *Follow filters* removes your hand choice
   so the channel goes back to following the settings.
@@ -67,6 +67,9 @@ channel Pluto lists.
 | Use Pluto's own category lists | Replaces the per-channel category with Pluto's category lists. Recommended. |
 | Manual group overrides | One `regex => Group name` per line. The regex is matched against the channel name; the first match wins. Example: `(?i)^(Mayday\|Wildest) => Documentaries`. |
 | Exclude groups / Exclude channels | Regexes. Matching channels are not ticked by default (you can still tick them by hand). |
+
+Saving a change to the channel numbers, regions, groups or filters doesn't refresh anything by itself: the change is
+listed as pending on the Channels tab until Jellyfin next fetches the guide (Refresh Channels, or a scheduled refresh).
 
 ## Stream checks tab
 

@@ -607,7 +607,7 @@ public class PlutoController : ControllerBase
                 _ => what + " back to following the filters"
             };
             Activity.Add(ActivityKind.Info, change + "; waiting for a guide refresh");
-            AddPendingChange(change);
+            PendingChanges.Add(change);
         }
 
         return Ok(new { Changed = keys.Count });
@@ -649,21 +649,9 @@ public class PlutoController : ControllerBase
             ? channel.Name + ": number set back to the numbering scheme's"
             : channel.Name + ": number set to " + number;
         Activity.Add(ActivityKind.Info, change + "; waiting for a guide refresh");
-        AddPendingChange(change);
+        PendingChanges.Add(change);
         var now = ChannelNumbers.For(cfg, _store.GetVisible(cfg, null));
         return Ok(new { Number = now.TryGetValue(channel.Key, out var n) ? n : null });
-    }
-
-    /// <summary>
-    /// Saves a channel list change without raising the configuration-changed event (which would refresh Jellyfin's
-    /// guide), so it waits for the next guide refresh, and notes it for the Channels tab.
-    /// </summary>
-    private static void AddPendingChange(string change)
-    {
-        var plugin = Plugin.Instance!;
-        var cfg = plugin.Configuration;
-        cfg.PendingChannelChanges = (cfg.PendingChannelChanges ?? Array.Empty<string>()).Append(change).TakeLast(200).ToArray();
-        plugin.SaveConfiguration();
     }
 
     [HttpPost("Refresh")]

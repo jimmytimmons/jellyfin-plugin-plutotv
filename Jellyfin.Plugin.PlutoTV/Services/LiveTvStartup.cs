@@ -11,14 +11,12 @@ public class LiveTvStartup : IHostedService
 {
     private readonly LiveTvRegistrar _registrar;
     private readonly ITaskManager _taskManager;
-    private readonly GuideRefresher _guide;
-    private string? _numbering;
+    private Dictionary<string, string>? _lineup;
 
-    public LiveTvStartup(LiveTvRegistrar registrar, ITaskManager taskManager, GuideRefresher guide)
+    public LiveTvStartup(LiveTvRegistrar registrar, ITaskManager taskManager)
     {
         _registrar = registrar;
         _taskManager = taskManager;
-        _guide = guide;
     }
 
     public Task StartAsync(CancellationToken cancellationToken)
@@ -28,7 +26,7 @@ public class LiveTvStartup : IHostedService
         _registrar.Ensure();
         if (Plugin.Instance != null)
         {
-            _numbering = ChannelNumbers.Signature(Plugin.Instance.Configuration);
+            _lineup = PendingChanges.LineupSettings(Plugin.Instance.Configuration);
             Plugin.Instance.ConfigurationChanged += OnConfigurationChanged;
         }
 
@@ -49,15 +47,17 @@ public class LiveTvStartup : IHostedService
     {
         _registrar.Ensure();
 
-        // Jellyfin only reads the channel list and numbers again when it refreshes its guide, so do that when a
-        // settings save changes the numbering, or when channel list changes are waiting for it.
+        // A Lineup settings save that changes the channel list Jellyfin gets is listed as a pending change; it
+        // reaches Jellyfin with its next guide refresh (no refresh is started here).
         if (e is Configuration.PluginConfiguration cfg)
         {
-            var numbering = ChannelNumbers.Signature(cfg);
-            if (numbering != _numbering || cfg.PendingChannelChanges is { Length: > 0 })
+            var lineup = PendingChanges.LineupSettings(cfg);
+            var changes = _lineup == null ? new List<string>() : PendingChanges.Describe(_lineup, lineup);
+            _lineup = lineup;
+            if (changes.Count > 0)
             {
-                _numbering = numbering;
-                _guide.Run();
+                Activity.Add(ActivityKind.Info, string.Join("; ", changes) + "; waiting for a guide refresh");
+                PendingChanges.Add(changes.ToArray());
             }
         }
     }
