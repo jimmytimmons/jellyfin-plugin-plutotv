@@ -101,7 +101,17 @@ public class PlutoController : ControllerBase
         }
 
         await _service.EnsureChannelsAsync(ct).ConfigureAwait(false);
-        return Content(_builder.BuildXmltv(BaseUrl(), Cfg, region), "application/xml", Encoding.UTF8);
+        var xml = _builder.BuildXmltv(BaseUrl(), Cfg, region);
+
+        // Jellyfin reads the playlist just before the guide, so changes waiting for a guide refresh are in now.
+        if (Cfg.PendingChannelChanges is { Length: > 0 } pending)
+        {
+            Cfg.PendingChannelChanges = Array.Empty<string>();
+            Plugin.Instance!.SaveConfiguration();
+            Activity.Add(ActivityKind.Refresh, $"Jellyfin picked up {pending.Length} channel list change{(pending.Length == 1 ? string.Empty : "s")}");
+        }
+
+        return Content(xml, "application/xml", Encoding.UTF8);
     }
 
     /// <summary>Generated logo (initials on a coloured background) for channels Pluto gives no logo for.</summary>
@@ -566,6 +576,7 @@ public class PlutoController : ControllerBase
             LastRefresh = lastRefresh,
             LastRun = lastRun,
             cfg.ShowChannelNumbers,
+            PendingChanges = cfg.PendingChannelChanges ?? Array.Empty<string>(),
             Channels = channels
         });
     }
@@ -583,8 +594,23 @@ public class PlutoController : ControllerBase
     [Authorize(Policy = "RequiresElevation")]
     public IActionResult Select([FromBody] SelectRequest request)
     {
-        _store.SetSelection(request.Keys ?? new List<string>(), request.Include);
-        return Ok(new { Changed = request.Keys?.Count ?? 0 });
+        var keys = (request.Keys ?? new List<string>()).ToHashSet(StringComparer.Ordinal);
+        _store.SetSelection(keys, request.Include);
+        if (keys.Count > 0)
+        {
+            var names = _store.GetChannels().Where(c => keys.Contains(c.Key)).Select(c => c.Name + " (" + c.Region.ToUpperInvariant() + ")").ToList();
+            var what = names.Count is > 0 and <= 5 ? string.Join(", ", names) : keys.Count + " channels";
+            var change = request.Include switch
+            {
+                true => "Included " + what,
+                false => "Excluded " + what,
+                _ => what + " back to following the filters"
+            };
+            Activity.Add(ActivityKind.Info, change + "; waiting for a guide refresh");
+            AddPendingChange(change);
+        }
+
+        return Ok(new { Changed = keys.Count });
     }
 
     public class ChannelNumberRequest
@@ -619,13 +645,25 @@ public class PlutoController : ControllerBase
         }
 
         cfg.ChannelNumberOverrides = overrides.Order(StringComparer.Ordinal).ToArray();
-        Activity.Add(
-            ActivityKind.Info,
-            string.IsNullOrEmpty(number) ? "Channel number set back to the numbering scheme's" : "Channel number set to " + number,
-            channel.Name);
-        plugin.UpdateConfiguration(cfg);
+        var change = string.IsNullOrEmpty(number)
+            ? channel.Name + ": number set back to the numbering scheme's"
+            : channel.Name + ": number set to " + number;
+        Activity.Add(ActivityKind.Info, change + "; waiting for a guide refresh");
+        AddPendingChange(change);
         var now = ChannelNumbers.For(cfg, _store.GetVisible(cfg, null));
         return Ok(new { Number = now.TryGetValue(channel.Key, out var n) ? n : null });
+    }
+
+    /// <summary>
+    /// Saves a channel list change without raising the configuration-changed event (which would refresh Jellyfin's
+    /// guide), so it waits for the next guide refresh, and notes it for the Channels tab.
+    /// </summary>
+    private static void AddPendingChange(string change)
+    {
+        var plugin = Plugin.Instance!;
+        var cfg = plugin.Configuration;
+        cfg.PendingChannelChanges = (cfg.PendingChannelChanges ?? Array.Empty<string>()).Append(change).TakeLast(200).ToArray();
+        plugin.SaveConfiguration();
     }
 
     [HttpPost("Refresh")]

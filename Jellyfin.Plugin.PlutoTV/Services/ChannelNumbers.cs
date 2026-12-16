@@ -98,14 +98,16 @@ public static partial class ChannelNumbers
     /// <summary>A channel number typed by hand: a whole number, optionally with a sub-number such as 101.1.</summary>
     public static bool IsValid(string? number) => number is not null && NumberRx().IsMatch(number.Trim());
 
-    /// <summary>A short summary of the numbering settings, to notice when they change.</summary>
+    /// <summary>
+    /// A short summary of the numbering settings on the Lineup tab, to notice when a settings save changes them.
+    /// Numbers set by hand aren't in it: they wait for the next guide refresh like other channel list changes.
+    /// </summary>
     public static string Signature(PluginConfiguration cfg) =>
         string.Join(
             "|",
             cfg.ShowChannelNumbers,
             cfg.ChannelNumbering,
-            cfg.ChannelNumberOffset,
-            string.Join(";", cfg.ChannelNumberOverrides ?? Array.Empty<string>()));
+            cfg.ChannelNumberOffset);
 
     [GeneratedRegex(@"^\d{1,5}(\.\d{1,3})?$")]
     private static partial Regex NumberRx();

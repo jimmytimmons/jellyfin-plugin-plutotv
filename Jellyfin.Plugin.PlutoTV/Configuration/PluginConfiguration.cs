@@ -85,6 +85,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Numbers set by hand in the Channels tab, one <c>channelKey=number</c> each. They replace the scheme's.</summary>
     public string[] ChannelNumberOverrides { get; set; } = Array.Empty<string>();
 
+    /// <summary>Channel list changes made in the Channels tab that Jellyfin hasn't picked up yet: they wait for its next guide refresh.</summary>
+    public string[] PendingChannelChanges { get; set; } = Array.Empty<string>();
+
     /// <summary>"genre" or "region".</summary>
     public string GroupBy { get; set; } = "genre";
 

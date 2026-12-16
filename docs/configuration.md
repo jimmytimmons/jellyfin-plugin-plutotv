@@ -35,14 +35,17 @@ channel Pluto lists.
 - The badge at the top right says whether the plugin is in Jellyfin's Live TV. It adds itself at startup.
 - **Tick box** (first column): include the channel in the checked and exported lineup. A channel you tick or
   untick by hand stays that way. Channels you have not touched follow your region and exclusion settings.
-  Changes apply from the next refresh, and a newly ticked channel shows as *Pending check* until then.
+  Changes are saved straight away but wait for the next refresh: the box above the table lists them as pending
+  changes and highlights **Refresh Channels** until Jellyfin has fetched the guide (from that button, a scheduled
+  refresh or a settings save). A newly ticked channel shows as *Pending check* until it has been checked.
 - **Include all shown / Exclude all shown / Follow filters for shown**: apply to every channel that matches the
   current table filters (across all pages, not just the visible page). *Follow filters* removes your hand choice
   so the channel goes back to following the settings.
 - **No.** (channel number): with channel numbers on (Lineup tab), shows each channel's number in Jellyfin. Type a
   number (such as `12` or `12.1`) to set it by hand; it replaces the numbering scheme's number and the offset is
   not added to it. Clear the box or click ↺ to go back to the scheme's number. Only channels sent to Jellyfin get
-  a number. Jellyfin's guide refreshes straight away to show the change.
+  a number. Like the tick boxes, a typed number is listed as a pending change until Jellyfin next fetches the
+  guide.
 - **Sorting:** click a column heading. **Filtering:** the boxes under the headings. The Status filter starts on
   *Working*.
 - **Rows per page** and Prev/Next paginate the list.

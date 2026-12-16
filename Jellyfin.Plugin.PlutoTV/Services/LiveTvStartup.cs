@@ -49,11 +49,12 @@ public class LiveTvStartup : IHostedService
     {
         _registrar.Ensure();
 
-        // Jellyfin only reads the channel numbers again when it refreshes its guide, so do that when they change.
+        // Jellyfin only reads the channel list and numbers again when it refreshes its guide, so do that when a
+        // settings save changes the numbering, or when channel list changes are waiting for it.
         if (e is Configuration.PluginConfiguration cfg)
         {
             var numbering = ChannelNumbers.Signature(cfg);
-            if (numbering != _numbering)
+            if (numbering != _numbering || cfg.PendingChannelChanges is { Length: > 0 })
             {
                 _numbering = numbering;
                 _guide.Run();

@@ -119,6 +119,12 @@
         #PlutoConfigPage .ptv-runbar .ptv-summary-line { flex: 1 1 auto; min-width: 0; }
         #PlutoConfigPage .ptv-runbar .ptv-refresh { margin: 0; font-size: .9em; display: inline-flex; align-items: center; gap: .35em; flex: none; }
         #PlutoConfigPage .ptv-runbar .ptv-refresh .material-icons { font-size: 1.2em; }
+        #PlutoConfigPage .ptv-pending { flex: 1 1 100%; display: flex; gap: .7em; align-items: flex-start; padding: .7em .9em; border-radius: 8px;
+            background: rgba(230,170,40,.12); border: 1px solid rgba(230,170,40,.45); border-left: 4px solid #e6aa28; }
+        #PlutoConfigPage .ptv-pending .material-icons { color: #f3c55c; }
+        #PlutoConfigPage .ptv-pending-title { font-weight: 600; color: #f3c55c; }
+        #PlutoConfigPage .ptv-pending ul { margin: .3em 0 0; padding-left: 1.2em; opacity: .85; font-size: .92em; }
+        #PlutoConfigPage .ptv-attn { box-shadow: 0 0 0 3px rgba(230,170,40,.55); }
         #PlutoConfigPage .ptv-radio { display: flex; gap: .7em; align-items: flex-start; margin: .7em 0 .2em 2.1em; cursor: pointer; }
         #PlutoConfigPage .ptv-radio input { width: 1.15em; height: 1.15em; margin: .15em 0 0; accent-color: var(--ptv-accent); flex: none; }
         #PlutoConfigPage .ptv-radio .fieldDescription { margin-top: .2em; }
@@ -336,6 +342,10 @@
                     <div id="progressBox" class="ptv-progress" style="display:none">
                         <div class="ptv-track"><div id="progressFill" class="ptv-fill"></div></div>
                         <div id="progressText" class="ptv-progress-text"></div>
+                    </div>
+                    <div id="pendingBox" class="ptv-pending" style="display:none">
+                        <span class="material-icons pending_actions" aria-hidden="true"></span>
+                        <div><div id="pendingTitle" class="ptv-pending-title"></div><ul id="pendingList"></ul></div>
                     </div>
                     <div id="actionMessage" class="ptv-sub" style="flex:1 1 100%;color:var(--ptv-accent)"></div>
                 </div>
@@ -835,7 +845,7 @@
                     url: ApiClient.getUrl('PlutoTV/ChannelNumber'), type: 'POST', dataType: 'json',
                     data: JSON.stringify({ Key: c.Key, Number: number }), contentType: 'application/json'
                 }).then(function (r) {
-                    setMessage('actionMessage', c.Name + (number ? ' is now number ' + number : ' is back to the numbering scheme\'s number' + (r && r.Number ? ' (' + r.Number + ')' : '')) + '. Jellyfin is refreshing its guide to match.');
+                    setMessage('actionMessage', '');
                     forceRender = true; refreshStatus();
                 }, function () { setMessage('actionMessage', 'Could not change ' + c.Name + '\'s number.'); forceRender = true; refreshStatus(); });
             }
@@ -983,7 +993,7 @@
                     url: ApiClient.getUrl('PlutoTV/Select'), type: 'POST', dataType: 'json',
                     data: JSON.stringify({ Keys: keys, Include: include }), contentType: 'application/json'
                 }).then(function () {
-                    setMessage('actionMessage', keys.length + ' channel' + (keys.length === 1 ? '' : 's') + ' updated. They are checked and sent to Jellyfin from the next refresh.');
+                    setMessage('actionMessage', '');
                     forceRender = true;
                     return refreshStatus();
                 });
@@ -1004,6 +1014,7 @@
                     if (run.Note) { parts.push(run.Note); }
                 }
                 el('summaryLine').textContent = parts.join(' - ') || 'No refresh has run yet.';
+                renderPending(status.PendingChanges || []);
 
                 var samples = (run && run.Samples) || [];
                 el('Samples').value = samples.join('\n\n');
@@ -1049,11 +1060,27 @@
                 renderCounts(showRunning);
 
                 var graceActive = Date.now() < pollGraceUntil;
-                if ((status.Running || graceActive) && !poll) {
-                    poll = setInterval(refreshStatus, 2000);
-                } else if (!status.Running && !graceActive && poll) {
+                // While changes wait, keep checking so the box clears once Jellyfin fetches the guide.
+                var keepPolling = status.Running || graceActive || pendingCount > 0;
+                if (keepPolling && !poll) {
+                    poll = setInterval(refreshStatus, 3000);
+                } else if (!keepPolling && poll) {
                     clearInterval(poll); poll = null;
                 }
+            }
+
+            var pendingCount = 0;
+            function renderPending(pending) {
+                pendingCount = pending.length;
+                el('pendingBox').style.display = pending.length ? '' : 'none';
+                el('pendingTitle').textContent = pending.length === 1
+                    ? 'There is 1 pending change to the channel list. Refresh Channels to send it to Jellyfin.'
+                    : 'There are ' + pending.length + ' pending changes to the channel list. Refresh Channels to send them to Jellyfin.';
+                var ul = el('pendingList');
+                ul.innerHTML = '';
+                pending.slice(-8).forEach(function (p) { var li = document.createElement('li'); li.textContent = p; ul.appendChild(li); });
+                if (pending.length > 8) { var more = document.createElement('li'); more.textContent = '... and ' + (pending.length - 8) + ' earlier'; ul.insertBefore(more, ul.firstChild); }
+                el('btnRefresh').classList.toggle('ptv-attn', pending.length > 0);
             }
 
             function refreshStatus() { return api('PlutoTV/Status').then(renderStatus); }
