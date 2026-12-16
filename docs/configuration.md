@@ -28,8 +28,8 @@ What the plugin is doing right now. It refreshes itself every 5 seconds.
 The day-to-day channel manager. The totals are at the top, then when the last refresh ran, then a table of every
 channel Pluto lists.
 
-- **Refresh Channels** starts the same job as the scheduled task, with a progress bar. When it finishes, Jellyfin's
-  guide is refreshed too.
+- **Refresh Channels** (next to the last refresh line, above the table) starts the same job as the scheduled task,
+  with a progress bar. When it finishes, Jellyfin's guide is refreshed too.
 - **Totals** (the cards at the top): how many channels are Working, Hidden and Available. Click one to show
   only those channels.
 - The badge at the top right says whether the plugin is in Jellyfin's Live TV. It adds itself at startup.
@@ -39,6 +39,10 @@ channel Pluto lists.
 - **Include all shown / Exclude all shown / Follow filters for shown**: apply to every channel that matches the
   current table filters (across all pages, not just the visible page). *Follow filters* removes your hand choice
   so the channel goes back to following the settings.
+- **No.** (channel number): with channel numbers on (Lineup tab), shows each channel's number in Jellyfin. Type a
+  number (such as `12` or `12.1`) to set it by hand; it replaces the numbering scheme's number and the offset is
+  not added to it. Clear the box or click ↺ to go back to the scheme's number. Only channels sent to Jellyfin get
+  a number. Jellyfin's guide refreshes straight away to show the change.
 - **Sorting:** click a column heading. **Filtering:** the boxes under the headings. The Status filter starts on
   *Working*.
 - **Rows per page** and Prev/Next paginate the list.
@@ -52,6 +56,10 @@ channel Pluto lists.
 | Hours of guide data | How much guide data to fetch for ticked channels (1-72, default 48). Pluto gives out about 12 hours per request, so the plugin asks for the guide in 12-hour pieces until it has this many hours. |
 | Programme pictures in the guide | On by default. Jellyfin downloads and saves a picture for every new programme each time it refreshes its guide, which is most of Refresh Guide's time on a small server such as a Raspberry Pi. Untick it for a much quicker refresh; the guide then shows channel logos only. The first refresh after unticking updates every programme once, so it is not quicker until the one after. |
 | Also list the channels of every known region | Fetches the other regions too, so you can see and tick their channels (shown as *Available*). Switch off to fetch only your own regions. The list of regions is on the *Advanced* tab. |
+| Show channel numbers | Off by default: Jellyfin then lists the channels by name, in alphabetical order. On: each channel sent to Jellyfin gets a number, from the scheme below. |
+| Use Pluto TV's channel numbers | The numbers Pluto gives its channels in its own guide. Each region has its own numbers, so when channels from more than one region would share a number, the one from the region listed first keeps it and the others get a sub-number (50, 50.1, 50.2). Channels Pluto gives no number to go unnumbered. |
+| Sequential channel numbers | Numbers the channels sent to Jellyfin 1, 2, 3 and so on, in alphabetical order. Numbers move when channels are added or hidden. |
+| Offset | Added to every number from the scheme (not to numbers set by hand), for example 1000 to put Pluto TV after another tuner's channels. Default 0. |
 | Group channels by | Category (Movies, Sports, Kids...) or region. |
 | Use Pluto's own category lists | Replaces the per-channel category with Pluto's category lists. Recommended. |
 | Manual group overrides | One `regex => Group name` per line. The regex is matched against the channel name; the first match wins. Example: `(?i)^(Mayday\|Wildest) => Documentaries`. |

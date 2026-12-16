@@ -511,6 +511,10 @@ public class PlutoController : ControllerBase
         var cfg = Cfg;
         var health = _store.GetHealth();
         var (lastRefresh, lastRun) = _store.GetRunInfo();
+        var published = _store.GetVisible(cfg, null);
+        var schemeNumbers = cfg.ShowChannelNumbers ? ChannelNumbers.SchemeNumbers(cfg, published) : new Dictionary<string, string>();
+        var customNumbers = ChannelNumbers.Overrides(cfg);
+        var publishedKeys = published.Select(v => v.Channel.Key).ToHashSet(StringComparer.Ordinal);
         var channels = _store.GetViews(cfg).Select(v =>
         {
             health.TryGetValue(v.Channel.Key, out var h);
@@ -544,6 +548,10 @@ public class PlutoController : ControllerBase
                 v.Overridden,
                 State = state,
                 Failures = h?.ConsecutiveFailures ?? 0,
+                PlutoNumber = v.Channel.Number > 0 ? v.Channel.Number : (int?)null,
+                Published = publishedKeys.Contains(v.Channel.Key),
+                SchemeNumber = schemeNumbers.TryGetValue(v.Channel.Key, out var scheme) ? scheme : null,
+                CustomNumber = customNumbers.TryGetValue(v.Channel.Key, out var custom) ? custom : null,
                 Error = v.Included ? (h?.LastAttemptError ?? h?.LastError) : null
             };
         }).ToList();
@@ -557,6 +565,7 @@ public class PlutoController : ControllerBase
             Phase = _service.Phase,
             LastRefresh = lastRefresh,
             LastRun = lastRun,
+            cfg.ShowChannelNumbers,
             Channels = channels
         });
     }
@@ -576,6 +585,47 @@ public class PlutoController : ControllerBase
     {
         _store.SetSelection(request.Keys ?? new List<string>(), request.Include);
         return Ok(new { Changed = request.Keys?.Count ?? 0 });
+    }
+
+    public class ChannelNumberRequest
+    {
+        public string Key { get; set; } = string.Empty;
+
+        /// <summary>The channel's number, or empty to go back to the numbering scheme's.</summary>
+        public string? Number { get; set; }
+    }
+
+    /// <summary>Sets a channel's number by hand, or puts it back to the numbering scheme's.</summary>
+    [HttpPost("ChannelNumber")]
+    [Authorize(Policy = "RequiresElevation")]
+    public IActionResult SetChannelNumber([FromBody] ChannelNumberRequest request)
+    {
+        var plugin = Plugin.Instance!;
+        var channel = _store.GetChannels().FirstOrDefault(c => c.Key == request.Key);
+        var number = request.Number?.Trim();
+        if (channel == null || (!string.IsNullOrEmpty(number) && !ChannelNumbers.IsValid(number)))
+        {
+            return BadRequest(new { Message = "Channel numbers are a whole number, optionally with a sub-number, such as 101 or 101.1." });
+        }
+
+        var cfg = plugin.Configuration;
+        var overrides = ChannelNumbers.Overrides(cfg)
+            .Where(o => o.Key != channel.Key)
+            .Select(o => o.Key + "=" + o.Value)
+            .ToList();
+        if (!string.IsNullOrEmpty(number))
+        {
+            overrides.Add(channel.Key + "=" + number);
+        }
+
+        cfg.ChannelNumberOverrides = overrides.Order(StringComparer.Ordinal).ToArray();
+        Activity.Add(
+            ActivityKind.Info,
+            string.IsNullOrEmpty(number) ? "Channel number set back to the numbering scheme's" : "Channel number set to " + number,
+            channel.Name);
+        plugin.UpdateConfiguration(cfg);
+        var now = ChannelNumbers.For(cfg, _store.GetVisible(cfg, null));
+        return Ok(new { Number = now.TryGetValue(channel.Key, out var n) ? n : null });
     }
 
     [HttpPost("Refresh")]

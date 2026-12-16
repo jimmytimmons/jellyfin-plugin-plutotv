@@ -11,11 +11,14 @@ public class LiveTvStartup : IHostedService
 {
     private readonly LiveTvRegistrar _registrar;
     private readonly ITaskManager _taskManager;
+    private readonly GuideRefresher _guide;
+    private string? _numbering;
 
-    public LiveTvStartup(LiveTvRegistrar registrar, ITaskManager taskManager)
+    public LiveTvStartup(LiveTvRegistrar registrar, ITaskManager taskManager, GuideRefresher guide)
     {
         _registrar = registrar;
         _taskManager = taskManager;
+        _guide = guide;
     }
 
     public Task StartAsync(CancellationToken cancellationToken)
@@ -25,6 +28,7 @@ public class LiveTvStartup : IHostedService
         _registrar.Ensure();
         if (Plugin.Instance != null)
         {
+            _numbering = ChannelNumbers.Signature(Plugin.Instance.Configuration);
             Plugin.Instance.ConfigurationChanged += OnConfigurationChanged;
         }
 
@@ -41,7 +45,21 @@ public class LiveTvStartup : IHostedService
         return Task.CompletedTask;
     }
 
-    private void OnConfigurationChanged(object? sender, MediaBrowser.Model.Plugins.BasePluginConfiguration e) => _registrar.Ensure();
+    private void OnConfigurationChanged(object? sender, MediaBrowser.Model.Plugins.BasePluginConfiguration e)
+    {
+        _registrar.Ensure();
+
+        // Jellyfin only reads the channel numbers again when it refreshes its guide, so do that when they change.
+        if (e is Configuration.PluginConfiguration cfg)
+        {
+            var numbering = ChannelNumbers.Signature(cfg);
+            if (numbering != _numbering)
+            {
+                _numbering = numbering;
+                _guide.Run();
+            }
+        }
+    }
 
     /// <summary>
     /// 1.1.4 made 48 hours of guide and one refresh a day at 3am the defaults. Settings still on the old defaults

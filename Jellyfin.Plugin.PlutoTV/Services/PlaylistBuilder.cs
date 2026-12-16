@@ -26,12 +26,18 @@ public class PlaylistBuilder
         var sb = new StringBuilder();
         sb.Append("#EXTM3U x-tvg-url=\"").Append(Attr(guideUrl)).Append("\"\n");
 
-        foreach (var v in _store.GetVisible(cfg, region))
+        var visible = _store.GetVisible(cfg, region);
+        var numbers = ChannelNumbers.For(cfg, _store.GetVisible(cfg, null));
+        foreach (var v in visible)
         {
             var c = v.Channel;
-            sb.Append("#EXTINF:-1 tvg-id=\"").Append(Attr(TvgId(c)))
-              .Append("\" tvg-name=\"").Append(Attr(c.Name))
-              .Append('"');
+            sb.Append("#EXTINF:-1 tvg-id=\"").Append(Attr(TvgId(c))).Append('"');
+            if (numbers.TryGetValue(c.Key, out var number))
+            {
+                sb.Append(" tvg-chno=\"").Append(Attr(number)).Append('"');
+            }
+
+            sb.Append(" tvg-name=\"").Append(Attr(c.Name)).Append('"');
             sb.Append(" tvg-logo=\"").Append(Attr(LogoOf(baseUrl, c))).Append('"');
 
             sb.Append(" group-title=\"").Append(Attr(v.Group)).Append("\",").Append(M3uName(c.Name)).Append('\n');
@@ -44,7 +50,7 @@ public class PlaylistBuilder
     }
 
     /// <summary>
-    /// The name after the comma in #EXTINF. No channel numbers are sent, and Jellyfin then reads a leading number
+    /// The name after the comma in #EXTINF. When no channel number is sent, Jellyfin reads a leading number
     /// in the name ("24 Hour Movies") as the channel number and cuts it from the name. A no-break space after
     /// that first word stops it, and looks the same.
     /// </summary>
