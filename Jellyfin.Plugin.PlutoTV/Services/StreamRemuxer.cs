@@ -141,6 +141,9 @@ public class StreamRemuxer
             Activity.Add(ActivityKind.Stream, $"Re-encoding video to {video.Mode} with {video.Encoder}", label);
         }
 
+        // Keeps Jellyfin's copy of the stream growing while Pluto is slow or ffmpeg restarts: Jellyfin gives up on a
+        // Live TV stream that sends nothing for 30 seconds, and playback never comes back.
+        await using var keepAlive = new KeepAliveOutput(output, _logger, label, ct);
         for (var attempt = 0; !ct.IsCancellationRequested; attempt++)
         {
             string url;
@@ -156,7 +159,7 @@ public class StreamRemuxer
             }
 
             var runStarted = Environment.TickCount64;
-            var (sent, exitCode, errors) = await RunOnceAsync(url, userAgent, offset, video, output, label, active, ct).ConfigureAwait(false);
+            var (sent, exitCode, errors) = await RunOnceAsync(url, userAgent, offset, video, keepAlive, label, active, ct).ConfigureAwait(false);
             if (ct.IsCancellationRequested)
             {
                 break;
@@ -209,8 +212,9 @@ public class StreamRemuxer
 
     /// <summary>Runs one ffmpeg. Returns the seconds of media it sent, its exit code and any error lines.</summary>
     private async Task<(double Sent, int ExitCode, string Errors)> RunOnceAsync(
-        string url, string userAgent, double offset, VideoPlan video, Stream output, string label, ActiveStream? active, CancellationToken ct)
+        string url, string userAgent, double offset, VideoPlan video, KeepAliveOutput output, string label, ActiveStream? active, CancellationToken ct)
     {
+        output.NewSource();
         var psi = new ProcessStartInfo
         {
             FileName = _encoder.EncoderPath,
@@ -299,7 +303,7 @@ public class StreamRemuxer
         var lastData = Environment.TickCount64;
         var gotData = false;
         var stalled = false;
-        var waitingNoted = false;
+        var waitingNotedAt = 0L;
         using var done = new CancellationTokenSource();
         var watchdog = Task.Run(async () =>
         {
@@ -319,7 +323,7 @@ public class StreamRemuxer
                 var quietFor = now - Interlocked.Read(ref lastData);
                 if (quietFor <= limit.TotalMilliseconds)
                 {
-                    waitingNoted = false;
+                    waitingNotedAt = 0;
                     continue;
                 }
 
@@ -331,13 +335,14 @@ public class StreamRemuxer
                     && !feeder.Stage.StartsWith("writing", StringComparison.Ordinal);
                 if (waitingOnPluto && noInputFor < PlutoWaitTimeout.TotalMilliseconds)
                 {
-                    if (!waitingNoted)
+                    // Noted again every 15s, so a long wait never looks like silence in the log.
+                    if (now - waitingNotedAt >= 15000)
                     {
-                        waitingNoted = true;
+                        waitingNotedAt = now;
                         _logger.LogInformation(
                             "Pluto stream for {Channel}: nothing new for ffmpeg for {Seconds}s, still waiting on Pluto ({Stage})",
                             label, (int)(noInputFor / 1000), feeder.Stage);
-                        Activity.Add(ActivityKind.Warning, $"Waiting on Pluto: {feeder.Stage}", label);
+                        Activity.Add(ActivityKind.Warning, $"Waiting on Pluto ({noInputFor / 1000}s): {feeder.Stage}", label);
                     }
 
                     continue;
@@ -353,8 +358,9 @@ public class StreamRemuxer
                 {
                     proc.Kill(true);
                 }
-                catch (InvalidOperationException)
+                catch (Exception ex)
                 {
+                    _logger.LogWarning(ex, "Pluto stream for {Channel}: could not stop ffmpeg", label);
                 }
 
                 return;
@@ -372,7 +378,6 @@ public class StreamRemuxer
                 Volatile.Write(ref gotData, true);
                 tracker.Feed(buffer.AsSpan(0, read));
                 await output.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
-                await output.FlushAsync(ct).ConfigureAwait(false);
             }
         }
         catch (Exception ex) when (ex is OperationCanceledException or IOException)

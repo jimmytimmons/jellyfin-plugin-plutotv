@@ -71,6 +71,8 @@ public sealed partial class HlsFeeder
 
     private const int CaptureLimit = 900;
 
+    private const int PlaylistTimeoutSeconds = 8;
+
     private void Capture(string name, ReadOnlySpan<byte> data)
     {
         if (_captureDir == null || Segments >= CaptureLimit)
@@ -124,6 +126,12 @@ public sealed partial class HlsFeeder
                 SetStage("fetching the playlist from Pluto");
                 list = await LoadPlaylistAsync(url, ct).ConfigureAwait(false);
                 url = list.Url;
+                if (playlistFailures > 0)
+                {
+                    _logger.LogInformation("Pluto stream {Channel}: playlist readable again", _label);
+                    Activity.Add(ActivityKind.Stream, "Pluto's playlist is readable again", _label);
+                }
+
                 playlistFailures = 0;
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException && !ct.IsCancellationRequested)
@@ -136,7 +144,8 @@ public sealed partial class HlsFeeder
                     return;
                 }
 
-                await Task.Delay(TimeSpan.FromSeconds(2), ct).ConfigureAwait(false);
+                SetStage("waiting to try Pluto's playlist again");
+                await Task.Delay(TimeSpan.FromSeconds(1), ct).ConfigureAwait(false);
                 continue;
             }
 
@@ -151,6 +160,17 @@ public sealed partial class HlsFeeder
 
             // Start three segments from the live edge, like players do.
             next ??= list.Ended ? list.Segments[0].Sequence : list.Segments[Math.Max(0, list.Segments.Count - 3)].Sequence;
+
+            // After a long wait on Pluto the segments we wanted may already have left its playlist: carry on from the
+            // oldest one still there, and mark the join so the timestamps are stitched afresh.
+            if (list.Segments[0].Sequence > next)
+            {
+                var lost = list.Segments[0].Sequence - next.Value;
+                _logger.LogWarning("Pluto stream {Channel}: {Lost} segments left Pluto's playlist before they could be fetched; skipping them", _label, lost);
+                Activity.Add(ActivityKind.Warning, $"Skipped {lost} segments that Pluto dropped while we waited", _label);
+                next = list.Segments[0].Sequence;
+                skipped = true;
+            }
 
             Capture("playlists.txt", System.Text.Encoding.UTF8.GetBytes(
                 $"==== {DateTime.UtcNow:O} {Short(new Uri(list.Url))}\n{list.Text}\n"));
@@ -288,10 +308,10 @@ public sealed partial class HlsFeeder
 
     /// <summary>The playlist text and the address it finally came from, after any redirect, which relative
     /// addresses inside it are resolved against.</summary>
-    private async Task<(string Text, string Url)> GetTextAndUriAsync(string url, CancellationToken ct)
+    private async Task<(string Text, string Url)> GetTextAndUriAsync(string url, CancellationToken ct, int timeoutSeconds = 15)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(TimeSpan.FromSeconds(15));
+        cts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
         req.Headers.TryAddWithoutValidation("User-Agent", PlutoClient.UserAgent);
         using var resp = await _http.SendAsync(req, cts.Token).ConfigureAwait(false);
@@ -302,7 +322,8 @@ public sealed partial class HlsFeeder
 
     private async Task<Playlist> LoadPlaylistAsync(string url, CancellationToken ct)
     {
-        var (text, finalUrl) = await GetTextAndUriAsync(url, ct).ConfigureAwait(false);
+        // A live playlist is a few hundred bytes: if Pluto hasn't sent it in 8s, asking again beats waiting longer.
+        var (text, finalUrl) = await GetTextAndUriAsync(url, ct, PlaylistTimeoutSeconds).ConfigureAwait(false);
         if (text.Contains("#EXT-X-STREAM-INF", StringComparison.Ordinal))
         {
             url = finalUrl;
