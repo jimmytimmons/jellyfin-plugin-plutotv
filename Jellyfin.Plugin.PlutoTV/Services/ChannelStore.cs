@@ -331,7 +331,8 @@ public class ChannelStore
         foreach (var c in ordered)
         {
             var group = byRegion ? c.Region.ToUpperInvariant() : GroupOf(c);
-            var byFilters = myRegions.Contains(c.Region)
+            var byFilters = cfg.IncludeNewChannels
+                            && myRegions.Contains(c.Region)
                             && !(groupRx != null && groupRx.IsMatch(group))
                             && !(nameRx != null && nameRx.IsMatch(c.Name));
             var overridden = selections.TryGetValue(c.Key, out var forced);

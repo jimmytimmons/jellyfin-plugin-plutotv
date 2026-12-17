@@ -409,12 +409,16 @@
                     <fieldset class="verticalSection">
                         <legend>Regions</legend>
                         <div class="inputContainer">
-                            <label for="Regions" style="display:block">Your regions - included by default (one per line: <code>code</code> or <code>code,ip-address</code>)</label>
+                            <label for="Regions" style="display:block">Your regions (one per line: <code>code</code> or <code>code,ip-address</code>)</label>
                             <textarea id="Regions" class="ptv-area" rows="4"></textarea>
                             <div class="fieldDescription">
                                 <code>local</code> uses this server's own location. For another country use an IP address located
                                 there, e.g. <code>gb,81.2.69.142</code>.
                             </div>
+                        </div>
+                        <label class="emby-checkbox-label"><input id="IncludeNewChannels" type="checkbox" is="emby-checkbox" /><span>Send every channel of these regions to Jellyfin unless it is unticked</span></label>
+                        <div class="fieldDescription">
+                            Off: only the channels you tick in the Channels tab are sent, each with a fixed number.
                         </div>
                         <div class="inputContainer">
                             <label class="inputLabel inputLabelUnfocused" for="GuideHours">Hours of guide data</label>
@@ -1360,7 +1364,7 @@
             var sourceFields = ['KnownRegions', 'BootUrl', 'BootParameters', 'ChannelsUrl', 'GuideChannelsUrl', 'CategoriesUrl', 'StreamTemplate', 'UserAgent'];
             var textFields = ['Regions', 'ServerBaseUrl', 'GroupBy', 'VideoMode', 'ExcludeGroups', 'ExcludeChannels', 'CategoryRules'].concat(sourceFields);
             var numFields = { GuideHours: 48, FailureThreshold: 2, CheckConcurrency: 4 };
-            var boolFields = ['HealthChecksEnabled', 'DeepCheckWithFfmpeg', 'TreatEndlistAsFailure', 'ExcludeFailingChannels', 'UsePlutoCategories', 'FetchAllRegions', 'RefreshJellyfinGuide', 'CaptureStreams', 'GuideProgrammePictures'];
+            var boolFields = ['HealthChecksEnabled', 'DeepCheckWithFfmpeg', 'TreatEndlistAsFailure', 'ExcludeFailingChannels', 'UsePlutoCategories', 'FetchAllRegions', 'IncludeNewChannels', 'RefreshJellyfinGuide', 'CaptureStreams', 'GuideProgrammePictures'];
 
             function syncNumberOptions() { el('numberOptions').classList.toggle('ptv-off', !el('ShowChannelNumbers').checked); }
             el('ShowChannelNumbers').addEventListener('change', syncNumberOptions);
