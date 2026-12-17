@@ -1,3 +1,22 @@
+# Pluto TV for Jellyfin (hand-picked lineup fork)
+
+A fork of [tescophil/jellyfin-plugin-plutotv](https://github.com/tescophil/jellyfin-plugin-plutotv) for servers that
+want a few Pluto TV channels next to their own, not the whole lineup. All the hard work is the original author's. What
+this fork changes:
+
+- **The lineup starts empty.** Only the channels you tick in the Channels tab reach Jellyfin. (Show advanced > Lineup
+  has a setting that brings back the original behaviour.)
+- **Fixed channel numbers.** Each channel you tick gets the lowest free number above the offset (120 by default, so 121
+  and up) and keeps it when other channels come and go. Unticking gives the number back.
+- **The guide is tied to this plugin's own tuner,** so its listings cannot land on another source's channels.
+- **Other regions are not listed** unless you turn that on.
+- **No automatic updates.** Install it by hand from a build of this repository, not from the original's catalog, which
+  would replace it.
+
+The rest of this page is the original README.
+
+---
+
 # Pluto TV for Jellyfin
 
 A Jellyfin plugin that puts [Pluto TV](https://pluto.tv)'s free live channels into Jellyfin Live TV, and

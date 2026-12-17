@@ -598,7 +598,15 @@ public class PlutoController : ControllerBase
         _store.SetSelection(keys, request.Include);
         if (keys.Count > 0)
         {
-            var names = _store.GetChannels().Where(c => keys.Contains(c.Key)).Select(c => c.Name + " (" + c.Region.ToUpperInvariant() + ")").ToList();
+            var picked = _store.GetChannels().Where(c => keys.Contains(c.Key)).ToList();
+            var names = picked.Select(c => c.Name + " (" + c.Region.ToUpperInvariant() + ")").ToList();
+            var cfg = Plugin.Instance!.Configuration;
+            if (cfg.ShowChannelNumbers && !cfg.IncludeNewChannels)
+            {
+                // PendingChanges.Add below saves the configuration.
+                ChannelNumbers.Assign(cfg, picked, request.Include == true);
+            }
+
             var what = names.Count is > 0 and <= 5 ? string.Join(", ", names) : keys.Count + " channels";
             var change = request.Include switch
             {

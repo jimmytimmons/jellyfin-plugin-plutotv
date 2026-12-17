@@ -58,6 +58,12 @@ public class PluginConfiguration : BasePluginConfiguration
     /// </summary>
     public string Regions { get; set; } = "local";
 
+    /// <summary>
+    /// Send every channel of your regions to Jellyfin unless it is unticked (how the original plugin works).
+    /// Off in this fork: the lineup starts empty and holds only the channels that are ticked.
+    /// </summary>
+    public bool IncludeNewChannels { get; set; }
+
     /// <summary>Optional base URL Jellyfin should use to reach this plugin, e.g. http://127.0.0.1:8096.</summary>
     public string ServerBaseUrl { get; set; } = string.Empty;
 
@@ -74,13 +80,13 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool CaptureStreams { get; set; }
 
     /// <summary>Send channel numbers to Jellyfin. Off: Jellyfin lists the channels by name.</summary>
-    public bool ShowChannelNumbers { get; set; }
+    public bool ShowChannelNumbers { get; set; } = true;
 
     /// <summary>"Pluto" (Pluto's own channel numbers) or "Sequential" (1, 2, 3... in alphabetical order).</summary>
-    public string ChannelNumbering { get; set; } = ChannelNumberings.Pluto;
+    public string ChannelNumbering { get; set; } = ChannelNumberings.Sequential;
 
     /// <summary>Added to every number the numbering scheme gives (not to numbers set by hand).</summary>
-    public int ChannelNumberOffset { get; set; }
+    public int ChannelNumberOffset { get; set; } = 120;
 
     /// <summary>Numbers set by hand in the Channels tab, one <c>channelKey=number</c> each. They replace the scheme's.</summary>
     public string[] ChannelNumberOverrides { get; set; } = Array.Empty<string>();
@@ -109,7 +115,7 @@ public class PluginConfiguration : BasePluginConfiguration
     public string CategoriesUrl { get; set; } = string.Empty;
 
     /// <summary>Also list the channels of every known region (as "Available"), not just your own.</summary>
-    public bool FetchAllRegions { get; set; } = true;
+    public bool FetchAllRegions { get; set; }
 
     /// <summary>Known regions to list, one <c>code,ip</c> per line. Blank = built-in list.</summary>
     public string KnownRegions { get; set; } = string.Empty;

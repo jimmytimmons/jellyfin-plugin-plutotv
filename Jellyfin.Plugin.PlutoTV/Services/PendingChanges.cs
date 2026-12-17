@@ -27,6 +27,7 @@ public static class PendingChanges
             ? "sequential" : "Pluto TV's numbers",
         ["Channel number offset"] = cfg.ChannelNumberOffset.ToString(System.Globalization.CultureInfo.InvariantCulture),
         ["Your regions"] = Norm(cfg.Regions),
+        ["Send all channels of your regions"] = cfg.IncludeNewChannels ? "on" : "off",
         ["Group channels by"] = string.Equals(cfg.GroupBy, "region", StringComparison.OrdinalIgnoreCase) ? "region" : "category",
         ["Manual group overrides"] = Norm(cfg.CategoryRules),
         ["Exclude groups"] = Norm(cfg.ExcludeGroups),

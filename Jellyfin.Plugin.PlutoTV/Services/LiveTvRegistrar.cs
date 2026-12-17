@@ -135,7 +135,7 @@ public class LiveTvRegistrar
 
         if (listing == null)
         {
-            listing = new ListingsProviderInfo { Id = Guid.NewGuid().ToString("N"), Type = "xmltv", EnableAllTuners = true, Path = guideUrl };
+            listing = new ListingsProviderInfo { Id = Guid.NewGuid().ToString("N"), Type = "xmltv", EnableAllTuners = false, EnabledTuners = new[] { tuner.Id }, Path = guideUrl };
             allListings.Add(listing);
             changed = true;
             _logger.LogInformation("Added the Pluto TV guide to Live TV");
@@ -145,6 +145,14 @@ public class LiveTvRegistrar
                  || !listing.Path!.StartsWith(baseOfTuner + GuidePath, StringComparison.OrdinalIgnoreCase))
         {
             listing.Path = guideUrl;
+            changed = true;
+        }
+
+        // Only for our own tuner, so Pluto's listings can never land on another source's channel of the same name.
+        if (listing.EnableAllTuners || listing.EnabledTuners is not { Length: 1 } || listing.EnabledTuners[0] != tuner.Id)
+        {
+            listing.EnableAllTuners = false;
+            listing.EnabledTuners = new[] { tuner.Id };
             changed = true;
         }
 

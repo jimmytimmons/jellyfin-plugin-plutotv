@@ -36,7 +36,7 @@ cat > "$OUT/meta.json" <<JSON
   "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "version": "${VERSION}",
   "status": "Active",
-  "autoUpdate": true,
+  "autoUpdate": false,
   "imagePath": "logo.png",
   "assemblies": [ "Jellyfin.Plugin.PlutoTV.dll" ]
 }

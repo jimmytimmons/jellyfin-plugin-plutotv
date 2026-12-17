@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Jellyfin.Plugin.PlutoTV.Configuration;
+using Jellyfin.Plugin.PlutoTV.Models;
 
 namespace Jellyfin.Plugin.PlutoTV.Services;
 
@@ -77,6 +78,38 @@ public static partial class ChannelNumbers
         }
 
         return numbers;
+    }
+
+    /// <summary>
+    /// Gives each newly ticked channel the lowest free number above the offset and stores it like a number set by
+    /// hand, so it never moves when other channels come and go. Unticked channels give their number back.
+    /// </summary>
+    public static void Assign(PluginConfiguration cfg, IEnumerable<PlutoChannel> channels, bool ticked)
+    {
+        var overrides = Overrides(cfg);
+        var next = Math.Max(0, cfg.ChannelNumberOffset) + 1;
+        foreach (var c in channels.OrderBy(c => c.Name, StringComparer.InvariantCultureIgnoreCase))
+        {
+            if (!ticked)
+            {
+                overrides.Remove(c.Key);
+                continue;
+            }
+
+            if (overrides.ContainsKey(c.Key))
+            {
+                continue;
+            }
+
+            while (overrides.ContainsValue(next.ToString(CultureInfo.InvariantCulture)))
+            {
+                next++;
+            }
+
+            overrides[c.Key] = next.ToString(CultureInfo.InvariantCulture);
+        }
+
+        cfg.ChannelNumberOverrides = overrides.Select(o => o.Key + "=" + o.Value).Order(StringComparer.Ordinal).ToArray();
     }
 
     /// <summary>The numbers set by hand, by channel key.</summary>
